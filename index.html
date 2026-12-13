@@ -1,9 +1,12 @@
 <!DOCTYPE html>
+
+<!--AQ.Ab8RN6KnIQmQNSTQL_uwhZeOGcNi7j1vMLH6eJzGwuXRJNtXgA-->
+
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gemini Style AI Chat</title>
+  <title>Gemini Style AI Chat Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
@@ -76,9 +79,10 @@
       height: 100dvh;
       width: 100%;
       position: relative;
+      overflow: hidden;
     }
 
-    /* Sidebar */
+    /* Sidebar - PC/General */
     .sidebar {
       width: var(--sidebar-width);
       background-color: var(--bg-sidebar);
@@ -86,15 +90,17 @@
       display: flex;
       flex-direction: column;
       height: 100%;
-      transition: transform 0.25s ease, width 0.25s ease;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 40;
       flex-shrink: 0;
     }
 
     .sidebar.collapsed {
       width: 0;
+      min-width: 0;
       overflow: hidden;
       border-right: none;
+      transform: translateX(-100%);
     }
 
     .sidebar-header {
@@ -102,6 +108,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      width: var(--sidebar-width);
     }
 
     .new-chat-btn {
@@ -120,9 +127,7 @@
       transition: background-color 0.15s ease;
     }
 
-    .new-chat-btn:hover {
-      background-color: var(--bg-surface-hover);
-    }
+    .new-chat-btn:hover { background-color: var(--bg-surface-hover); }
 
     .sidebar-section-label {
       padding: 8px 18px 6px;
@@ -130,6 +135,8 @@
       font-weight: 600;
       color: var(--text-muted);
       letter-spacing: 0.04em;
+      width: var(--sidebar-width);
+      white-space: nowrap;
     }
 
     .chat-list {
@@ -139,6 +146,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      width: var(--sidebar-width);
     }
 
     .chat-item {
@@ -155,16 +163,8 @@
       min-height: 40px;
     }
 
-    .chat-item:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
-
-    .chat-item.active {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .chat-item:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
+    .chat-item.active { background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
     .chat-item-title {
       flex: 1;
@@ -184,15 +184,7 @@
     }
 
     .chat-item:hover .chat-item-actions,
-    .chat-item.active .chat-item-actions {
-      opacity: 1;
-    }
-
-    @media (hover: none) {
-      .chat-item-actions {
-        opacity: 1;
-      }
-    }
+    .chat-item.active .chat-item-actions { opacity: 1; }
 
     .icon-btn-sm {
       width: 28px;
@@ -208,15 +200,8 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .icon-btn-sm:hover {
-      background-color: rgba(109, 40, 217, 0.12);
-      color: var(--accent);
-    }
-
-    .icon-btn-sm.delete:hover {
-      background-color: var(--danger-soft);
-      color: var(--danger);
-    }
+    .icon-btn-sm:hover { background-color: rgba(109, 40, 217, 0.12); color: var(--accent); }
+    .icon-btn-sm.delete:hover { background-color: var(--danger-soft); color: var(--danger); }
 
     /* Main Area */
     .main-area {
@@ -239,11 +224,8 @@
       flex-shrink: 0;
     }
 
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .top-right { display: flex; align-items: center; gap: 6px; }
 
     .icon-btn {
       width: 38px;
@@ -259,10 +241,7 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .icon-btn:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
+    .icon-btn:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
 
     .brand-title {
       font-size: 17px;
@@ -305,58 +284,19 @@
       max-width: 520px;
     }
 
-    .empty-state h1 {
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .empty-state p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
+    .empty-state h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
 
     /* Message Rows */
-    .message-row {
+    .message-row { display: flex; flex-direction: column; width: 100%; scroll-margin-top: 16px; }
+    .message-row.user { align-items: flex-end; }
+
+    .user-message-container {
       display: flex;
       flex-direction: column;
-      width: 100%;
-      scroll-margin-top: 16px;
-    }
-
-    /* User Message */
-    .message-row.user {
       align-items: flex-end;
-    }
-
-    .user-message-wrapper {
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      gap: 6px;
       max-width: 85%;
-    }
-
-    .user-msg-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      margin-top: 4px;
-      flex-shrink: 0;
-    }
-
-    .message-row.user:hover .user-msg-actions {
-      opacity: 1;
-    }
-
-    @media (hover: none) {
-      .user-msg-actions {
-        opacity: 1;
-      }
+      gap: 4px;
     }
 
     .user-bubble {
@@ -369,24 +309,24 @@
       word-break: break-word;
       overflow-wrap: anywhere;
       text-align: left;
+      width: 100%;
     }
 
-    .user-text-content {
-      white-space: pre-wrap;
-      margin: 0;
-      padding: 0;
-    }
+    .user-text-content { white-space: pre-wrap; margin: 0; padding: 0; }
 
-    .user-attachments {
+    .user-msg-actions-bottom {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      align-self: flex-start;
     }
 
-    .user-attachments:last-child {
-      margin-bottom: 0;
-    }
+    .message-row.user:hover .user-msg-actions-bottom { opacity: 1; }
+    @media (hover: none) { .user-msg-actions-bottom { opacity: 1; } }
+
+    .user-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
     .attachment-chip-preview {
       border-radius: 10px;
@@ -396,309 +336,123 @@
       max-width: 220px;
     }
 
-    .attachment-chip-preview img,
-    .attachment-chip-preview video {
-      display: block;
-      max-width: 220px;
-      max-height: 160px;
-      object-fit: cover;
+    .attachment-chip-preview img, .attachment-chip-preview video {
+      display: block; max-width: 220px; max-height: 160px; object-fit: cover;
     }
 
     .attachment-file-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: var(--text-primary);
+      display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 12px; color: var(--text-primary);
     }
 
     /* Inline Edit Box */
     .edit-box {
-      width: 100%;
-      max-width: 620px;
-      background-color: var(--bg-surface);
-      border: 1.5px solid var(--accent);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      width: 100%; max-width: 620px; background-color: var(--bg-surface);
+      border: 1.5px solid var(--accent); border-radius: var(--radius-md); padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
 
     .edit-textarea {
-      width: 100%;
-      min-height: 76px;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 1.5;
-      resize: vertical;
-      outline: none;
+      width: 100%; min-height: 76px; border: none; background: transparent;
+      color: var(--text-primary); font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical; outline: none;
     }
 
-    .edit-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
     .btn-sm {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-main);
-      color: var(--text-primary);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-primary);
+      transition: background-color 0.15s ease;
     }
-
-    .btn-sm.primary {
-      background-color: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .btn-sm.primary:hover {
-      background-color: var(--accent-hover);
-    }
+    .btn-sm:hover { background-color: var(--bg-surface-hover); }
+    .btn-sm.primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-sm.primary:hover { background-color: var(--accent-hover); }
 
     /* Assistant Message */
-    .message-row.assistant {
-      align-items: flex-start;
-    }
+    .message-row.assistant { align-items: flex-start; }
 
     .assistant-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--accent);
     }
 
     .assistant-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
+      width: 24px; height: 24px; border-radius: 50%; background-color: var(--accent); color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
     }
 
     .assistant-body {
-      width: 100%;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--text-primary);
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      width: 100%; font-size: 15px; line-height: 1.7; color: var(--text-primary); word-break: break-word; overflow-wrap: anywhere;
     }
 
-    .assistant-body > *:first-child {
-      margin-top: 0;
-    }
-
-    .assistant-body > *:last-child {
-      margin-bottom: 0;
-    }
-
-    .assistant-body p {
-      margin: 0 0 12px;
-    }
-
-    .assistant-body ul, .assistant-body ol {
-      margin: 0 0 12px 22px;
-    }
-
-    .assistant-body li {
-      margin-bottom: 4px;
-    }
-
-    .assistant-body h1, .assistant-body h2, .assistant-body h3 {
-      margin: 18px 0 8px;
-      line-height: 1.35;
-    }
-
+    .assistant-body > *:first-child { margin-top: 0; }
+    .assistant-body > *:last-child { margin-bottom: 0; }
+    .assistant-body p { margin: 0 0 12px; }
+    .assistant-body ul, .assistant-body ol { margin: 0 0 12px 22px; }
+    .assistant-body li { margin-bottom: 4px; }
+    .assistant-body h1, .assistant-body h2, .assistant-body h3 { margin: 18px 0 8px; line-height: 1.35; }
     .assistant-body code:not(pre code) {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9em;
+      background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em;
     }
+    .assistant-body table {
+      width: 100%; border-collapse: collapse; margin: 12px 0;
+    }
+    .assistant-body th, .assistant-body td {
+      border: 1px solid var(--border-color); padding: 8px 12px; text-align: left;
+    }
+    .assistant-body th { background-color: var(--bg-surface); }
 
     /* Generated Image Card */
     .generated-image-card {
-      margin: 12px 0;
-      display: inline-flex;
-      flex-direction: column;
-      gap: 8px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      max-width: 100%;
+      margin: 12px 0; display: inline-flex; flex-direction: column; gap: 8px;
+      background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; max-width: 100%;
     }
-
-    .generated-image-card img {
-      max-width: 100%;
-      max-height: 440px;
-      border-radius: var(--radius-sm);
-      display: block;
-      object-fit: contain;
-    }
-
-    .generated-image-actions {
-      display: flex;
-      justify-content: flex-end;
-    }
+    .generated-image-card img { max-width: 100%; max-height: 440px; border-radius: var(--radius-sm); display: block; object-fit: contain; }
+    .generated-image-actions { display: flex; justify-content: flex-end; }
 
     /* Code Block */
     .code-block-wrapper {
-      position: relative;
-      margin: 14px 0;
-      border-radius: var(--radius-md);
-      background-color: var(--code-bg);
-      border: 1px solid var(--border-color);
+      position: relative; margin: 14px 0; border-radius: var(--radius-md); background-color: var(--code-bg); border: 1px solid var(--border-color);
     }
-
     .code-block-header {
-      display: flex;
-      align-items: center;
-      padding: 8px 14px;
-      background-color: var(--code-header);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-md) var(--radius-md) 0 0;
-      min-height: 36px;
+      display: flex; align-items: center; padding: 8px 14px; background-color: var(--code-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md) var(--radius-md) 0 0; min-height: 36px;
     }
-
     .code-lang-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #c4b5fd;
-      text-transform: lowercase;
+      font-size: 12px; font-weight: 600; color: #c4b5fd; text-transform: lowercase;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-
     .code-copy-sticky-anchor {
-      position: sticky;
-      top: 10px;
-      z-index: 15;
-      height: 0;
-      display: flex;
-      justify-content: flex-end;
-      padding-right: 10px;
-      pointer-events: none;
+      position: sticky; top: -36px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
     }
-
     .code-copy-btn {
-      pointer-events: auto;
-      margin-top: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background-color: #6d28d9;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      pointer-events: auto; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; height: 28px;
+      border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); background-color: #6d28d9; color: #ffffff; font-size: 12px; font-weight: 500;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); transition: background-color 0.15s ease;
     }
-
-    .code-copy-btn:hover {
-      background-color: #5b21b6;
-    }
-
-    .code-copy-btn:active {
-      transform: scale(0.97);
-    }
-
-    .code-copy-btn.copied {
-      background-color: #15803d;
-      border-color: #22c55e;
-    }
-
+    .code-copy-btn:hover { background-color: #5b21b6; }
+    .code-copy-btn.copied { background-color: #15803d; border-color: #22c55e; }
     .code-block-wrapper pre {
-      margin: 0;
-      padding: 14px 96px 14px 16px;
-      overflow-x: auto;
-      color: var(--code-text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13.5px;
-      line-height: 1.55;
+      margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; line-height: 1.55;
       border-radius: 0 0 var(--radius-md) var(--radius-md);
     }
 
     /* Assistant Footer Actions */
     .assistant-footer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      margin-top: 10px;
-      padding-top: 6px;
+      display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding-top: 6px; flex-wrap: wrap; gap: 6px;
     }
-
-    .assistant-footer-left,
-    .assistant-footer-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .assistant-footer-left, .assistant-footer-right { display: flex; align-items: center; gap: 6px; }
 
     .msg-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-secondary);
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; text-decoration: none;
     }
-
-    .msg-pill-btn:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+    .msg-pill-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); border-color: var(--accent); }
 
     /* Typing Indicator */
-    .typing-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 4px;
-    }
-
-    .typing-dots span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-
+    .typing-dots { display: inline-flex; align-items: center; gap: 5px; padding: 8px 4px; }
+    .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background-color: var(--accent); animation: bounce 1.2s infinite ease-in-out; }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
 
@@ -707,347 +461,106 @@
       40% { transform: scale(1); opacity: 1; }
     }
 
-    /* Scroll to Bottom Floating Button */
+    /* Scroll to Bottom Button */
     .scroll-bottom-btn {
-      position: absolute;
-      bottom: 108px;
-      left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease;
-      z-index: 25;
+      position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(10px);
+      width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-main); color: var(--text-primary);
+      border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 25;
     }
-
-    .scroll-bottom-btn.visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .scroll-bottom-btn:hover {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-    }
+    .scroll-bottom-btn.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .scroll-bottom-btn:hover { background-color: var(--accent-soft); color: var(--accent); }
 
     /* Bottom Input Area */
-    .input-outer {
-      padding: 8px 16px 16px;
-      background-color: var(--bg-main);
-      flex-shrink: 0;
-    }
+    .input-outer { padding: 8px 16px 16px; background-color: var(--bg-main); flex-shrink: 0; }
 
     .input-box-container {
-      max-width: 800px;
-      margin: 0 auto;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 26px;
-      padding: 8px 12px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-      position: relative;
+      max-width: 800px; margin: 0 auto; background-color: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 26px; padding: 8px 12px; box-shadow: var(--shadow-sm); transition: border-color 0.15s ease, box-shadow 0.15s ease; position: relative;
     }
+    .input-box-container:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-    .input-box-container:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .pending-attachments {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 4px 4px 8px;
-    }
-
-    .pending-attachments:empty {
-      display: none;
-    }
+    .pending-attachments { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px 8px; }
+    .pending-attachments:empty { display: none; }
 
     .pending-item {
-      position: relative;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-main);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
+      position: relative; border-radius: 10px; border: 1px solid var(--border-color); background-color: var(--bg-main); overflow: hidden; display: flex; align-items: center;
     }
-
-    .pending-item img,
-    .pending-item video {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .pending-file-info {
-      padding: 8px 28px 8px 10px;
-      font-size: 12px;
-      max-width: 170px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .pending-item img, .pending-item video { width: 64px; height: 64px; object-fit: cover; display: block; }
+    .pending-file-info { padding: 8px 28px 8px 10px; font-size: 12px; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .remove-pending-btn {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: none;
-      background-color: rgba(20, 18, 24, 0.75);
-      color: #ffffff;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none;
+      background-color: rgba(20, 18, 24, 0.75); color: #ffffff; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
-    .input-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-    }
+    .input-row { display: flex; align-items: flex-end; gap: 6px; }
 
     .attach-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background-color: transparent;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      width: 38px; height: 38px; border-radius: 50%; border: none; background-color: transparent; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background-color 0.15s ease, color 0.15s ease;
     }
-
-    .attach-btn:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--accent);
-    }
+    .attach-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); }
 
     .img-gen-toggle-btn {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-main);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
-      margin-bottom: 2px;
-      transition: all 0.15s ease;
+      height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-color); background-color: var(--bg-main);
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; flex-shrink: 0; margin-bottom: 2px; transition: all 0.15s ease;
     }
-
-    .img-gen-toggle-btn:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--accent);
-    }
-
-    .img-gen-toggle-btn.active {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
+    .img-gen-toggle-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); }
+    .img-gen-toggle-btn.active { background-color: var(--accent); border-color: var(--accent); color: #ffffff; }
 
     #promptInput {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 1.5;
-      max-height: 180px;
-      min-height: 24px;
-      padding: 7px 4px;
-      resize: none;
-      outline: none;
+      flex: 1; border: none; background: transparent; color: var(--text-primary); font-family: inherit; font-size: 15px;
+      line-height: 1.5; max-height: 180px; min-height: 24px; padding: 7px 4px; resize: none; outline: none;
     }
-
-    #promptInput::placeholder {
-      color: var(--text-muted);
-    }
+    #promptInput::placeholder { color: var(--text-muted); }
 
     .send-stop-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background-color: var(--accent);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+      width: 38px; height: 38px; border-radius: 50%; border: none; background-color: var(--accent); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background-color 0.15s ease;
     }
+    .send-stop-btn:hover { background-color: var(--accent-hover); }
+    .send-stop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .send-stop-btn.generating { background-color: var(--text-primary); color: var(--bg-main); }
 
-    .send-stop-btn:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .send-stop-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .send-stop-btn.generating {
-      background-color: var(--text-primary);
-      color: var(--bg-main);
-    }
-
-    /* Modal */
+    /* General Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 12, 22, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      position: fixed; inset: 0; background-color: rgba(15, 12, 22, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      width: 100%;
-      max-width: 480px;
-      background-color: var(--bg-modal);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      max-height: 90dvh;
+      width: 100%; max-width: 480px; background-color: var(--bg-modal); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; display: flex; flex-direction: column; max-height: 90dvh;
     }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h2 { font-size: 17px; font-weight: 600; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h2 {
-      font-size: 17px;
-      font-weight: 600;
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
     .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);
+      background-color: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 14px; outline: none;
     }
-
-    .form-control:focus {
-      border-color: var(--accent);
-    }
-
-    .form-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
+    .form-control:focus { border-color: var(--accent); }
+    .form-hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
     .modal-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
 
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.4);
-      z-index: 35;
-    }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 35; }
 
+    /* モバイル / サイドバー折りたたみ時のオーバーレイ表示制御 */
     @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        transform: translateX(0);
-      }
-      .sidebar.collapsed {
-        transform: translateX(-100%);
-        width: var(--sidebar-width);
-      }
-      .sidebar-overlay.open {
-        display: block;
-      }
-      .user-message-wrapper {
-        max-width: 92%;
-      }
-      .img-gen-toggle-btn span {
-        display: none;
-      }
-      .img-gen-toggle-btn {
-        padding: 0 9px;
-      }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar:not(.collapsed) { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .user-message-container { max-width: 92%; }
+      .img-gen-toggle-btn span { display: none; }
+      .img-gen-toggle-btn { padding: 0 9px; }
     }
   </style>
 </head>
@@ -1076,7 +589,7 @@
           </button>
           <div class="brand-title">
             <span>Gemini Chat</span>
-            <span id="activeModelBadge" class="model-badge">gemini-3.5-flash-lite</span>
+            <span id="activeModelBadge" class="model-badge">gemini-3.5-flash</span>
           </div>
         </div>
         <button id="openSettingsBtn" class="icon-btn" title="設定" type="button">
@@ -1088,7 +601,6 @@
         <div id="chatContainer" class="chat-container"></div>
       </div>
 
-      <!-- Scroll to Bottom Floating Button -->
       <button id="scrollBottomBtn" class="scroll-bottom-btn" title="一番下へ移動" type="button">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
       </button>
@@ -1098,12 +610,12 @@
         <div class="input-box-container">
           <div id="pendingAttachments" class="pending-attachments"></div>
           <div class="input-row">
-            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像・動画を追加" type="button">
+            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像を追加" type="button">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
             <input id="fileInput" type="file" multiple hidden />
 
-            <button id="imageGenToggleBtn" class="img-gen-toggle-btn" title="画像生成モードを切り替え" type="button">
+            <button id="imageGenToggleBtn" class="img-gen-toggle-btn" title="画像生成モード" type="button">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
               <span>画像生成</span>
             </button>
@@ -1111,7 +623,7 @@
             <textarea id="promptInput" rows="1" placeholder="Gemini に相談する..."></textarea>
 
             <button id="sendStopBtn" class="send-stop-btn" title="送信" type="button">
-              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
               <svg id="stopIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
             </button>
           </div>
@@ -1132,30 +644,39 @@
       <div class="modal-body">
         <div class="form-group">
           <label for="apiKeyInput">Gemini API キー</label>
-          <input id="apiKeyInput" type="password" class="form-control" placeholder="AIzaSy..." autocomplete="off" />
-          <div class="form-hint">Google AI Studio で取得した API キーを入力してください。ブラウザ内にのみ保存されます。</div>
+          <input id="apiKeyInput" type="password" name="gemini-api-key" class="form-control" placeholder="AIzaSy..." autocomplete="current-password" />
+          <div class="form-hint">Google AI Studio で取得した API キーを入力してください。</div>
         </div>
 
         <div class="form-group">
-          <label for="modelSelect">テキスト会話用モデル</label>
+          <label for="modelSelect">テキスト会話モデル</label>
           <select id="modelSelect" class="form-control">
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推奨・高速）</option>
-            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash（推奨・高速）</option>
             <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-            <option value="custom">カスタムモデル名を入力...</option>
+            <option value="custom">カスタムモデル名...</option>
           </select>
-          <input id="customModelInput" type="text" class="form-control" placeholder="例: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
+          <input id="customModelInput" type="text" class="form-control" placeholder="例: gemini-3.5-flash" style="display:none; margin-top:6px;" />
         </div>
 
         <div class="form-group">
           <label for="imageModelInput">画像生成用モデル</label>
-          <input id="imageModelInput" type="text" class="form-control" placeholder="imagen-3.0-generate-002 または gemini-2.5-flash-image" />
-          <div class="form-hint">「画像生成」ボタンON時に使われるモデルです（例: imagen-3.0-generate-002 / gemini-2.5-flash-image）。</div>
+          <input id="imageModelInput" type="text" class="form-control" placeholder="gemini-3.5-flash" />
+          <div class="form-hint">画像生成に対応したモデル名（例: gemini-3.5-flash）。</div>
         </div>
 
         <div class="form-group">
-          <label for="systemPromptInput">システム指示（キャラクター・回答ルール）</label>
-          <textarea id="systemPromptInput" rows="3" class="form-control" placeholder="例: 簡潔で分かりやすく日本語で答えてください。"></textarea>
+          <label for="contextLimitSelect">コンテキスト上限（過去メッセージ数）</label>
+          <select id="contextLimitSelect" class="form-control">
+            <option value="10">直近 10件（軽量・長文対策）</option>
+            <option value="20">直近 20件</option>
+            <option value="50">直近 50件</option>
+            <option value="0">制限なし（全メッセージ送信）</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="systemPromptInput">システム指示（キャラクター設定など）</label>
+          <textarea id="systemPromptInput" rows="2" class="form-control" placeholder="例: 親しみやすく簡潔に日本語で答えてください。"></textarea>
         </div>
 
         <div class="form-group">
@@ -1164,6 +685,15 @@
             <option value="light">ライトモード</option>
             <option value="dark">ダークモード</option>
           </select>
+        </div>
+
+        <div class="form-group" style="border-top:1px solid var(--border-color); padding-top:14px;">
+          <label>チャットの保存と復元</label>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button id="exportDataBtn" class="btn-sm" type="button">チャットを保存 (JSON)</button>
+            <button id="importDataBtn" class="btn-sm" type="button">復元 (インポート)</button>
+            <input id="importFileInput" type="file" accept=".json" hidden />
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -1178,16 +708,17 @@
 
   <script>
     const STORAGE_KEYS = {
-      CHATS: 'gemini_ui_chats_v2',
-      ACTIVE_ID: 'gemini_ui_active_id_v2',
-      SETTINGS: 'gemini_ui_settings_v2'
+      CHATS: 'gemini_ui_chats_v35',
+      ACTIVE_ID: 'gemini_ui_active_id_v35',
+      SETTINGS: 'gemini_ui_settings_v35'
     };
 
     const DEFAULT_SETTINGS = {
       apiKey: '',
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-3.5-flash',
       customModel: '',
-      imageModel: 'imagen-3.0-generate-002',
+      imageModel: 'gemini-3.5-flash',
+      contextLimit: '20',
       systemPrompt: '',
       theme: 'light'
     };
@@ -1229,17 +760,17 @@
     const modelSelect = document.getElementById('modelSelect');
     const customModelInput = document.getElementById('customModelInput');
     const imageModelInput = document.getElementById('imageModelInput');
+    const contextLimitSelect = document.getElementById('contextLimitSelect');
     const systemPromptInput = document.getElementById('systemPromptInput');
     const themeSelect = document.getElementById('themeSelect');
+    const exportDataBtn = document.getElementById('exportDataBtn');
+    const importDataBtn = document.getElementById('importDataBtn');
+    const importFileInput = document.getElementById('importFileInput');
 
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
-        if (parsed.model === 'gemini-2.5-flash' || parsed.model === 'gemini-2.5-pro') {
-          parsed.model = 'gemini-3.5-flash-lite';
-        }
-        return parsed;
+        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
       } catch {
         return { ...DEFAULT_SETTINGS };
       }
@@ -1263,7 +794,6 @@
       }
     }
 
-    // Strip heavy base64 payloads before writing to localStorage so QuotaExceededError never breaks sending
     function buildLightweightChatsForStorage() {
       return chats.map(c => ({
         id: c.id,
@@ -1273,19 +803,14 @@
           const cleanMsg = {
             id: m.id,
             role: m.role,
-            text: m.text || ''
+            text: m.text || '',
+            hasError: m.hasError || false
           };
           if (m.attachments && m.attachments.length > 0) {
-            cleanMsg.attachments = m.attachments.map(att => ({
-              name: att.name,
-              type: att.type
-            }));
+            cleanMsg.attachments = m.attachments.map(att => ({ name: att.name, type: att.type }));
           }
           if (m.generatedImages && m.generatedImages.length > 0) {
-            const smallImgs = m.generatedImages.filter(url => url && url.length < 350000);
-            if (smallImgs.length > 0) {
-              cleanMsg.generatedImages = smallImgs;
-            }
+            cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 350000);
           }
           return cleanMsg;
         })
@@ -1294,28 +819,16 @@
 
     function saveChats() {
       try {
-        const serialized = JSON.stringify(buildLightweightChatsForStorage());
-        localStorage.setItem(STORAGE_KEYS.CHATS, serialized);
-        if (activeChatId) {
-          localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
-        }
+        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(buildLightweightChatsForStorage()));
+        if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
       } catch (e) {
-        try {
-          const trimmed = buildLightweightChatsForStorage().slice(0, 10);
-          localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(trimmed));
-        } catch {
-          console.warn('localStorage capacity limit reached:', e);
-        }
+        console.warn('Storage limit reached:', e);
       }
     }
 
     function getEffectiveModel() {
-      if (isImageGenMode) {
-        return (settings.imageModel || DEFAULT_SETTINGS.imageModel).trim();
-      }
-      return settings.model === 'custom' && settings.customModel.trim()
-        ? settings.customModel.trim()
-        : (settings.model === 'custom' ? 'gemini-3.5-flash-lite' : settings.model);
+      if (isImageGenMode) return (settings.imageModel || DEFAULT_SETTINGS.imageModel).trim();
+      return settings.model === 'custom' && settings.customModel.trim() ? settings.customModel.trim() : settings.model;
     }
 
     function applyThemeAndBadge() {
@@ -1325,12 +838,7 @@
 
     function createChat(switchImmediately = true) {
       const id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const newChat = {
-        id,
-        title: '新しいチャット',
-        updatedAt: Date.now(),
-        messages: []
-      };
+      const newChat = { id, title: '新しいチャット', updatedAt: Date.now(), messages: [] };
       chats.unshift(newChat);
       if (switchImmediately) {
         activeChatId = id;
@@ -1344,9 +852,7 @@
 
     function getActiveChat() {
       let chat = chats.find(c => c.id === activeChatId);
-      if (!chat) {
-        chat = createChat(true);
-      }
+      if (!chat) chat = createChat(true);
       return chat;
     }
 
@@ -1367,44 +873,38 @@
         renameBtn.className = 'icon-btn-sm';
         renameBtn.title = '名前を変更';
         renameBtn.type = 'button';
-        renameBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
-        renameBtn.addEventListener('click', (e) => {
+        renameBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+        renameBtn.onclick = (e) => {
           e.stopPropagation();
-          const nextName = prompt('トークの名前を入力してください:', chat.title);
+          const nextName = prompt('トーク名を入力:', chat.title);
           if (nextName !== null && nextName.trim()) {
             chat.title = nextName.trim();
             saveChats();
             renderSidebar();
           }
-        });
+        };
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'icon-btn-sm delete';
-        deleteBtn.title = 'トークを削除';
+        deleteBtn.title = '削除';
         deleteBtn.type = 'button';
-        deleteBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
-        deleteBtn.addEventListener('click', (e) => {
+        deleteBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+        deleteBtn.onclick = (e) => {
           e.stopPropagation();
-          if (!confirm(`トーク「${chat.title}」を本当に削除しますか？`)) return;
+          if (!confirm(`トーク「${chat.title}」を削除しますか？`)) return;
           chats = chats.filter(c => c.id !== chat.id);
-          if (activeChatId === chat.id) {
-            activeChatId = chats[0] ? chats[0].id : null;
-          }
+          if (activeChatId === chat.id) activeChatId = chats[0] ? chats[0].id : null;
           saveChats();
-          if (!activeChatId) {
-            createChat(true);
-          } else {
-            renderSidebar();
-            renderMessages();
-          }
-        });
+          if (!activeChatId) createChat(true);
+          else { renderSidebar(); renderMessages(); }
+        };
 
         actions.appendChild(renameBtn);
         actions.appendChild(deleteBtn);
         item.appendChild(titleSpan);
         item.appendChild(actions);
 
-        item.addEventListener('click', () => {
+        item.onclick = () => {
           if (isGenerating) return;
           activeChatId = chat.id;
           editingMessageId = null;
@@ -1415,7 +915,7 @@
             sidebar.classList.add('collapsed');
             sidebarOverlay.classList.remove('open');
           }
-        });
+        };
 
         chatListEl.appendChild(item);
       });
@@ -1423,14 +923,11 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function renderMarkdownWithStickyCode(text) {
+    function renderMarkdownWithEnhancements(text) {
       const rawHtml = marked.parse(text || '', { breaks: true });
       const temp = document.createElement('div');
       temp.innerHTML = rawHtml;
@@ -1449,7 +946,6 @@
 
         const staticHeader = document.createElement('div');
         staticHeader.className = 'code-block-header';
-
         const langSpan = document.createElement('span');
         langSpan.className = 'code-lang-label';
         langSpan.textContent = lang;
@@ -1462,23 +958,17 @@
         copyBtn.type = 'button';
         copyBtn.className = 'code-copy-btn';
         copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
-
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(rawCode);
-            copyBtn.classList.add('copied');
-            copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>コピー完了</span>';
-            setTimeout(() => {
-              copyBtn.classList.remove('copied');
-              copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
-            }, 1800);
-          } catch {
-            alert('コピーに失敗しました');
-          }
-        });
+        copyBtn.onclick = async () => {
+          await navigator.clipboard.writeText(rawCode);
+          copyBtn.classList.add('copied');
+          copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>コピー完了</span>';
+          setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
+          }, 1800);
+        };
 
         stickyAnchor.appendChild(copyBtn);
-
         pre.parentNode.insertBefore(wrapper, pre);
         wrapper.appendChild(staticHeader);
         wrapper.appendChild(stickyAnchor);
@@ -1500,19 +990,17 @@
         msg.generatedImages.forEach((imgDataUrl, i) => {
           const card = document.createElement('div');
           card.className = 'generated-image-card';
-
           const img = document.createElement('img');
           img.src = imgDataUrl;
-          img.alt = '生成された画像 ' + (i + 1);
+          img.alt = '生成画像 ' + (i + 1);
 
           const actRow = document.createElement('div');
           actRow.className = 'generated-image-actions';
-
           const dlLink = document.createElement('a');
           dlLink.href = imgDataUrl;
           dlLink.download = `generated_${Date.now()}_${i + 1}.png`;
           dlLink.className = 'msg-pill-btn';
-          dlLink.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>画像を保存</span>';
+          dlLink.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>保存</span>';
 
           actRow.appendChild(dlLink);
           card.appendChild(img);
@@ -1522,27 +1010,17 @@
       }
 
       if (msg.text) {
-        const rendered = renderMarkdownWithStickyCode(msg.text);
-        while (rendered.firstChild) {
-          bodyEl.appendChild(rendered.firstChild);
-        }
+        const rendered = renderMarkdownWithEnhancements(msg.text);
+        while (rendered.firstChild) bodyEl.appendChild(rendered.firstChild);
       }
     }
 
-    // Fast incremental update during streaming without rebuilding entire chat DOM
     function updateStreamingAssistantDom(msg, autoScroll = true) {
       const row = document.getElementById('msg_' + msg.id);
-      if (!row) {
-        renderMessages(autoScroll);
-        return;
-      }
+      if (!row) { renderMessages(autoScroll); return; }
       const bodyEl = row.querySelector('.assistant-body');
-      if (bodyEl) {
-        populateAssistantBody(bodyEl, msg);
-      }
-      if (autoScroll) {
-        scrollToChatBottom();
-      }
+      if (bodyEl) populateAssistantBody(bodyEl, msg);
+      if (autoScroll) scrollToChatBottom();
       updateScrollBottomButton();
     }
 
@@ -1554,7 +1032,7 @@
         chatContainer.innerHTML = `
           <div class="empty-state">
             <h1>こんにちは</h1>
-            <p>質問、文章作成、プログラミング、画像生成など何でも入力してください。<br>右上の設定から Gemini API キーを設定すると実際のAIと会話できます。</p>
+            <p>質問、文章作成、プログラミング、画像生成など何でもお任せください。<br>設定から API キーを入力すると本格的なAI機能が有効になります。</p>
           </div>
         `;
         updateScrollBottomButton();
@@ -1570,7 +1048,6 @@
           if (editingMessageId === msg.id) {
             const editBox = document.createElement('div');
             editBox.className = 'edit-box';
-
             const textarea = document.createElement('textarea');
             textarea.className = 'edit-textarea';
             textarea.value = msg.text || '';
@@ -1582,10 +1059,7 @@
             cancelBtn.type = 'button';
             cancelBtn.className = 'btn-sm';
             cancelBtn.textContent = 'キャンセル';
-            cancelBtn.onclick = () => {
-              editingMessageId = null;
-              renderMessages(false);
-            };
+            cancelBtn.onclick = () => { editingMessageId = null; renderMessages(false); };
 
             const saveBtn = document.createElement('button');
             saveBtn.type = 'button';
@@ -1608,11 +1082,37 @@
             editBox.appendChild(actions);
             row.appendChild(editBox);
           } else {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'user-message-wrapper';
+            const container = document.createElement('div');
+            container.className = 'user-message-container';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'user-bubble';
+
+            if (msg.attachments && msg.attachments.length > 0) {
+              const attWrap = document.createElement('div');
+              attWrap.className = 'user-attachments';
+              msg.attachments.forEach(att => {
+                const chip = document.createElement('div');
+                chip.className = 'attachment-chip-preview';
+                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
+                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
+                } else {
+                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name)}</span></div>`;
+                }
+                attWrap.appendChild(chip);
+              });
+              bubble.appendChild(attWrap);
+            }
+
+            if (msg.text) {
+              const textDiv = document.createElement('div');
+              textDiv.className = 'user-text-content';
+              textDiv.textContent = msg.text;
+              bubble.appendChild(textDiv);
+            }
 
             const actions = document.createElement('div');
-            actions.className = 'user-msg-actions';
+            actions.className = 'user-msg-actions-bottom';
 
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
@@ -1632,17 +1132,9 @@
             delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
             delBtn.onclick = () => {
               if (isGenerating) return;
-              const hasFollowingAssistant = chat.messages[index + 1] && chat.messages[index + 1].role === 'assistant';
-              const confirmMsg = hasFollowingAssistant
-                ? 'このメッセージと、それに対するAIの回答を削除しますか？'
-                : 'このメッセージを削除しますか？';
-              if (!confirm(confirmMsg)) return;
-
+              if (!confirm('このメッセージを削除しますか？')) return;
               let deleteCount = 1;
-              while (
-                chat.messages[index + deleteCount] &&
-                chat.messages[index + deleteCount].role === 'assistant'
-              ) {
+              while (chat.messages[index + deleteCount] && chat.messages[index + deleteCount].role === 'assistant') {
                 deleteCount++;
               }
               chat.messages.splice(index, deleteCount);
@@ -1653,37 +1145,9 @@
             actions.appendChild(editBtn);
             actions.appendChild(delBtn);
 
-            const bubble = document.createElement('div');
-            bubble.className = 'user-bubble';
-
-            if (msg.attachments && msg.attachments.length > 0) {
-              const attWrap = document.createElement('div');
-              attWrap.className = 'user-attachments';
-              msg.attachments.forEach(att => {
-                const chip = document.createElement('div');
-                chip.className = 'attachment-chip-preview';
-                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
-                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
-                } else if (att.type && att.type.startsWith('video/') && att.dataUrl) {
-                  chip.innerHTML = `<video src="${att.dataUrl}" controls></video>`;
-                } else {
-                  chip.innerHTML = `<div class="attachment-file-badge">📄 <span>${escapeHtml(att.name)}</span></div>`;
-                }
-                attWrap.appendChild(chip);
-              });
-              bubble.appendChild(attWrap);
-            }
-
-            if (msg.text) {
-              const textDiv = document.createElement('div');
-              textDiv.className = 'user-text-content';
-              textDiv.textContent = msg.text;
-              bubble.appendChild(textDiv);
-            }
-
-            wrapper.appendChild(actions);
-            wrapper.appendChild(bubble);
-            row.appendChild(wrapper);
+            container.appendChild(bubble);
+            container.appendChild(actions);
+            row.appendChild(container);
           }
         } else {
           const header = document.createElement('div');
@@ -1707,16 +1171,28 @@
               const copyWholeBtn = document.createElement('button');
               copyWholeBtn.type = 'button';
               copyWholeBtn.className = 'msg-pill-btn';
-              copyWholeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>回答をコピー</span>';
+              copyWholeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
               copyWholeBtn.onclick = async () => {
                 await navigator.clipboard.writeText(msg.text || '');
-                copyWholeBtn.querySelector('span').textContent = 'コピーしました';
-                setTimeout(() => {
-                  copyWholeBtn.querySelector('span').textContent = '回答をコピー';
-                }, 1600);
+                copyWholeBtn.querySelector('span').textContent = '完了';
+                setTimeout(() => { copyWholeBtn.querySelector('span').textContent = 'コピー'; }, 1500);
               };
               leftGroup.appendChild(copyWholeBtn);
             }
+
+            const regenBtn = document.createElement('button');
+            regenBtn.type = 'button';
+            regenBtn.className = 'msg-pill-btn';
+            regenBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg><span>再生成</span>';
+            regenBtn.onclick = () => {
+              if (isGenerating) return;
+              const prevUserMsg = chat.messages[index - 1];
+              chat.messages.splice(index, 1);
+              saveChats();
+              renderMessages(true);
+              if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
+            };
+            leftGroup.appendChild(regenBtn);
 
             const rightGroup = document.createElement('div');
             rightGroup.className = 'assistant-footer-right';
@@ -1724,12 +1200,30 @@
             const jumpTopBtn = document.createElement('button');
             jumpTopBtn.type = 'button';
             jumpTopBtn.className = 'msg-pill-btn';
-            jumpTopBtn.title = 'この出力の一番上へ移動';
-            jumpTopBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg><span>この出力の先頭へ</span>';
+            jumpTopBtn.title = 'この出力の先頭へ移動';
+            jumpTopBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg><span>先頭へ</span>';
             jumpTopBtn.onclick = () => {
               row.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
             rightGroup.appendChild(jumpTopBtn);
+
+            if (msg.hasError) {
+              const retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'msg-pill-btn primary';
+              retryBtn.style.backgroundColor = 'var(--danger)';
+              retryBtn.style.borderColor = 'var(--danger)';
+              retryBtn.style.color = '#fff';
+              retryBtn.innerHTML = '再試行';
+              retryBtn.onclick = () => {
+                const prevUserMsg = chat.messages[index - 1];
+                chat.messages.splice(index, 1);
+                saveChats();
+                renderMessages(true);
+                if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
+              };
+              rightGroup.appendChild(retryBtn);
+            }
 
             footer.appendChild(leftGroup);
             footer.appendChild(rightGroup);
@@ -1740,9 +1234,7 @@
         chatContainer.appendChild(row);
       });
 
-      if (scrollToBottom) {
-        scrollToChatBottom();
-      }
+      if (scrollToBottom) scrollToChatBottom();
       updateScrollBottomButton();
     }
 
@@ -1753,18 +1245,15 @@
     function updateScrollBottomButton() {
       const threshold = 90;
       const distanceFromBottom = chatScrollArea.scrollHeight - chatScrollArea.scrollTop - chatScrollArea.clientHeight;
-      if (distanceFromBottom > threshold) {
-        scrollBottomBtn.classList.add('visible');
-      } else {
-        scrollBottomBtn.classList.remove('visible');
-      }
+      if (distanceFromBottom > threshold) scrollBottomBtn.classList.add('visible');
+      else scrollBottomBtn.classList.remove('visible');
     }
 
     function setGeneratingState(generating) {
       isGenerating = generating;
       if (generating) {
         sendStopBtn.classList.add('generating');
-        sendStopBtn.title = '回答を停止';
+        sendStopBtn.title = '停止';
         sendIcon.style.display = 'none';
         stopIcon.style.display = 'block';
       } else {
@@ -1777,9 +1266,7 @@
 
     async function handleSendOrStop() {
       if (isGenerating) {
-        if (abortController) {
-          abortController.abort();
-        }
+        if (abortController) abortController.abort();
         return;
       }
 
@@ -1787,10 +1274,9 @@
       if (!text && pendingFiles.length === 0) return;
 
       const chat = getActiveChat();
-
       if (chat.messages.length === 0) {
-        const seedTitle = text || (pendingFiles[0] && pendingFiles[0].name) || '新しいチャット';
-        chat.title = seedTitle.slice(0, 24) + (seedTitle.length > 24 ? '…' : '');
+        const seedText = text || (pendingFiles[0] && pendingFiles[0].name) || '新しいチャット';
+        chat.title = seedText.slice(0, 24) + (seedText.length > 24 ? '…' : '');
       }
 
       const userMsg = {
@@ -1815,70 +1301,16 @@
       await generateAssistantResponse(chat, userMsg);
     }
 
-    async function runImageGeneration(apiKey, promptText, userAttachments, assistantMsg, signal) {
+    async function runImageGeneration(apiKey, promptText, assistantMsg, signal) {
       const imgModel = (settings.imageModel || DEFAULT_SETTINGS.imageModel).trim();
-
-      if (/^imagen-/i.test(imgModel)) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:predict?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            instances: [{ prompt: promptText || 'A creative illustration' }],
-            parameters: { sampleCount: 1 }
-          }),
-          signal
-        });
-
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson.error?.message || `HTTP ${res.status}`);
-        }
-
-        const data = await res.json();
-        const predictions = data.predictions || [];
-        const imgs = [];
-        predictions.forEach(p => {
-          if (p.bytesBase64Encoded) {
-            const mime = p.mimeType || 'image/png';
-            imgs.push(`data:${mime};base64,${p.bytesBase64Encoded}`);
-          }
-        });
-
-        if (imgs.length === 0) {
-          throw new Error('画像データが返されませんでした。プロンプトを変えてお試しください。');
-        }
-        assistantMsg.generatedImages = imgs;
-        assistantMsg.text = '';
-        return;
-      }
-
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const parts = [];
-      if (userAttachments && userAttachments.length > 0) {
-        userAttachments.forEach(att => {
-          if (att.base64Data) {
-            parts.push({
-              inlineData: {
-                mimeType: att.type || 'image/png',
-                data: att.base64Data
-              }
-            });
-          }
-        });
-      }
-      if (promptText) {
-        parts.push({ text: promptText });
-      }
-
+      
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts }],
-          generationConfig: {
-            responseModalities: ['TEXT', 'IMAGE']
-          }
+          contents: [{ role: 'user', parts: [{ text: promptText || 'A creative illustration' }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
         }),
         signal
       });
@@ -1902,6 +1334,7 @@
         }
       });
 
+      if (imgs.length === 0) throw new Error('画像が生成されませんでした。画像対応モデルが指定されているか確認してください。');
       assistantMsg.generatedImages = imgs;
       assistantMsg.text = textOut;
     }
@@ -1912,7 +1345,8 @@
         role: 'assistant',
         text: '',
         generatedImages: [],
-        isStreaming: true
+        isStreaming: true,
+        hasError: false
       };
       chat.messages.push(assistantMsg);
       renderMessages(true);
@@ -1925,64 +1359,48 @@
       try {
         if (!settings.apiKey.trim()) {
           if (useImageGen) {
-            const svgDemo = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><rect width="640" height="400" fill="#ede9fe"/><circle cx="320" cy="175" r="70" fill="#6d28d9"/><text x="320" y="295" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1f1b24" text-anchor="middle">デモ画像生成プレビュー</text><text x="320" y="325" font-family="sans-serif" font-size="14" fill="#5e566b" text-anchor="middle">設定から API キーを入力すると実際の画像が生成されます</text></svg>`;
-            const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDemo);
-            await new Promise(r => setTimeout(r, 400));
-            assistantMsg.generatedImages = [dataUrl];
-            assistantMsg.text = 'デモモードのためサンプル画像を表示しています。右上の設定から **Gemini API キー** を保存すると実際の画像生成が利用できます。';
+            const svgDemo = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#ede9fe"/><circle cx="320" cy="175" r="70" fill="#6d28d9"/><text x="320" y="300" font-family="sans-serif" font-size="18" fill="#1f1b24" text-anchor="middle">画像生成デモプレビュー</text></svg>`;
+            await new Promise(r => setTimeout(r, 500));
+            assistantMsg.generatedImages = ['data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDemo)];
+            assistantMsg.text = 'APIキー未設定のためデモ画像を表示しています。設定からAPIキーを入力してください。';
           } else {
-            const demoReply = `APIキーが未設定のため、デモモードで動作しています。\n\n右上の歯車アイコン（設定）から **Gemini API キー** を保存すると、\`${getEffectiveModel()}\` と直接会話できます。\n\n\`\`\`html\n<!DOCTYPE html>\n<html lang="ja">\n<head>\n  <meta charset="UTF-8">\n  <title>サンプルコード</title>\n</head>\n<body>\n  <h1>高速ストリーミング描画と容量最適化に対応しました</h1>\n</body>\n</html>\n\`\`\``;
-            for (let i = 0; i < demoReply.length; i += 6) {
+            const demoText = `APIキー未設定のデモモードです。\n\n右上の設定から **Gemini API キー** を入力すると、\`${getEffectiveModel()}\` と本格的な会話が可能になります。`;
+            for (let i = 0; i < demoText.length; i += 5) {
               if (abortController.signal.aborted) break;
-              assistantMsg.text += demoReply.slice(i, i + 6);
+              assistantMsg.text += demoText.slice(i, i + 5);
               updateStreamingAssistantDom(assistantMsg, true);
-              await new Promise(r => setTimeout(r, 15));
+              await new Promise(r => setTimeout(r, 20));
             }
           }
         } else if (useImageGen) {
           const lastUser = triggerUserMsg || [...chat.messages].reverse().find(m => m.role === 'user');
-          await runImageGeneration(
-            settings.apiKey.trim(),
-            lastUser ? lastUser.text : '',
-            lastUser ? lastUser.attachments : [],
-            assistantMsg,
-            abortController.signal
-          );
+          await runImageGeneration(settings.apiKey.trim(), lastUser ? lastUser.text : '', assistantMsg, abortController.signal);
         } else {
           const modelName = getEffectiveModel();
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(settings.apiKey.trim())}`;
 
-          const contents = chat.messages
-            .filter(m => m.id !== assistantMsg.id)
-            .map(m => {
-              const parts = [];
-              if (m.attachments && m.attachments.length > 0) {
-                m.attachments.forEach(att => {
-                  if (att.base64Data) {
-                    parts.push({
-                      inlineData: {
-                        mimeType: att.type || 'application/octet-stream',
-                        data: att.base64Data
-                      }
-                    });
-                  }
-                });
-              }
-              if (m.text) {
-                parts.push({ text: m.text });
-              }
-              return {
-                role: m.role === 'user' ? 'user' : 'model',
-                parts
-              };
-            })
-            .filter(c => c.parts.length > 0);
+          let historyMessages = chat.messages.filter(m => m.id !== assistantMsg.id);
+          const limit = parseInt(settings.contextLimit, 10);
+          if (limit > 0 && historyMessages.length > limit) {
+            historyMessages = historyMessages.slice(-limit);
+          }
+
+          const contents = historyMessages.map(m => {
+            const parts = [];
+            if (m.attachments && m.attachments.length > 0) {
+              m.attachments.forEach(att => {
+                if (att.base64Data) {
+                  parts.push({ inlineData: { mimeType: att.type || 'application/octet-stream', data: att.base64Data } });
+                }
+              });
+            }
+            if (m.text) parts.push({ text: m.text });
+            return { role: m.role === 'user' ? 'user' : 'model', parts };
+          }).filter(c => c.parts.length > 0);
 
           const body = { contents };
           if (settings.systemPrompt.trim()) {
-            body.systemInstruction = {
-              parts: [{ text: settings.systemPrompt.trim() }]
-            };
+            body.systemInstruction = { parts: [{ text: settings.systemPrompt.trim() }] };
           }
 
           const response = await fetch(url, {
@@ -1994,8 +1412,7 @@
 
           if (!response.ok) {
             const errJson = await response.json().catch(() => ({}));
-            const errMsg = errJson.error?.message || `HTTP ${response.status}`;
-            throw new Error(errMsg);
+            throw new Error(errJson.error?.message || `HTTP ${response.status}`);
           }
 
           const reader = response.body.getReader();
@@ -2006,7 +1423,6 @@
             const { value, done } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
-
             const lines = buffer.split('\n');
             buffer = lines.pop() || '';
 
@@ -2020,34 +1436,25 @@
                 const respParts = parsed.candidates?.[0]?.content?.parts || [];
                 let updated = false;
                 respParts.forEach(p => {
-                  if (p.text) {
-                    assistantMsg.text += p.text;
-                    updated = true;
-                  }
-                  if (p.inlineData && p.inlineData.data) {
-                    const mime = p.inlineData.mimeType || 'image/png';
-                    assistantMsg.generatedImages.push(`data:${mime};base64,${p.inlineData.data}`);
-                    updated = true;
-                  }
+                  if (p.text) { assistantMsg.text += p.text; updated = true; }
                 });
-                if (updated) {
-                  updateStreamingAssistantDom(assistantMsg, true);
-                }
-              } catch {
-                // Ignore partial JSON lines
-              }
+                if (updated) updateStreamingAssistantDom(assistantMsg, true);
+              } catch {}
             }
           }
         }
       } catch (err) {
+        assistantMsg.hasError = true;
         if (err.name === 'AbortError') {
-          assistantMsg.text += assistantMsg.text ? '\n\n*(回答の生成を停止しました)*' : '*(回答の生成を停止しました)*';
+          assistantMsg.text += '\n\n*(生成を停止しました)*';
         } else {
-          let extraHint = '';
-          if (/no longer available|not found/i.test(err.message)) {
-            extraHint = '\n\n右上の設定（歯車アイコン）から使用モデルを確認・変更してください。';
+          let specificAdvice = '';
+          if (err.message.includes('403') || err.message.includes('API key')) {
+            specificAdvice = ' **【確認】APIキーが無効または権限がありません。** 設定から正しいキーが入力されているか確認してください。';
+          } else if (err.message.includes('429')) {
+            specificAdvice = ' **【確認】リクエスト制限（クォータ）を超過しました。** しばらく時間を置いてから再度お試しください。';
           }
-          assistantMsg.text = `エラーが発生しました: ${err.message}${extraHint}`;
+          assistantMsg.text = `⚠️ **エラーが発生しました**\n\n\`${err.message}\`\n${specificAdvice}`;
         }
       } finally {
         assistantMsg.isStreaming = false;
@@ -2058,7 +1465,6 @@
       }
     }
 
-    // Compress large images before sending so high-res phone photos don't exceed API payload limits
     function compressImageFile(file, maxDim = 1600, quality = 0.85) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -2067,38 +1473,20 @@
           img.onload = () => {
             let { width, height } = img;
             if (width <= maxDim && height <= maxDim) {
-              const dataUrl = reader.result;
-              resolve({
-                dataUrl,
-                base64Data: dataUrl.split(',')[1] || '',
-                type: file.type || 'image/jpeg'
-              });
+              resolve({ dataUrl: reader.result, base64Data: reader.result.split(',')[1] || '', type: file.type || 'image/jpeg' });
               return;
             }
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
+            if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+            else { width = Math.round((width * maxDim) / height); height = maxDim; }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-            const dataUrl = canvas.toDataURL(outMime, quality);
-            resolve({
-              dataUrl,
-              base64Data: dataUrl.split(',')[1] || '',
-              type: outMime
-            });
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ dataUrl, base64Data: dataUrl.split(',')[1] || '', type: 'image/jpeg' });
           };
-          img.onerror = () => resolve({ dataUrl: '', base64Data: '', type: file.type });
+          img.onerror = () => resolve({ dataUrl: reader.result, base64Data: reader.result.split(',')[1] || '', type: file.type });
           img.src = reader.result;
         };
-        reader.onerror = () => resolve({ dataUrl: '', base64Data: '', type: file.type });
         reader.readAsDataURL(file);
       });
     }
@@ -2108,171 +1496,170 @@
       pendingFiles.forEach((file, idx) => {
         const item = document.createElement('div');
         item.className = 'pending-item';
-
         if (file.type.startsWith('image/') && file.dataUrl) {
           item.innerHTML = `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" />`;
-        } else if (file.type.startsWith('video/') && file.dataUrl) {
-          item.innerHTML = `<video src="${file.dataUrl}"></video>`;
         } else {
-          item.innerHTML = `<div class="pending-file-info">📄 ${escapeHtml(file.name)}</div>`;
+          item.innerHTML = `<div class="pending-file-info">${escapeHtml(file.name)}</div>`;
         }
-
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'remove-pending-btn';
         removeBtn.textContent = '×';
-        removeBtn.onclick = () => {
-          pendingFiles.splice(idx, 1);
-          renderPendingAttachments();
-        };
-
+        removeBtn.onclick = () => { pendingFiles.splice(idx, 1); renderPendingAttachments(); };
         item.appendChild(removeBtn);
         pendingAttachmentsEl.appendChild(item);
       });
     }
 
-    toggleSidebarBtn.addEventListener('click', () => {
+    // Event Listeners
+    toggleSidebarBtn.onclick = () => {
       sidebar.classList.toggle('collapsed');
-      if (window.innerWidth <= 768) {
-        sidebarOverlay.classList.toggle('open', !sidebar.classList.contains('collapsed'));
-      }
-    });
+      if (window.innerWidth <= 768) sidebarOverlay.classList.toggle('open', !sidebar.classList.contains('collapsed'));
+    };
 
-    sidebarOverlay.addEventListener('click', () => {
-      sidebar.classList.add('collapsed');
-      sidebarOverlay.classList.remove('open');
-    });
+    sidebarOverlay.onclick = () => { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); };
+    newChatBtn.onclick = () => { if (isGenerating) return; createChat(true); if (window.innerWidth <= 768) { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); } };
 
-    newChatBtn.addEventListener('click', () => {
-      if (isGenerating) return;
-      createChat(true);
-      if (window.innerWidth <= 768) {
-        sidebar.classList.add('collapsed');
-        sidebarOverlay.classList.remove('open');
-      }
-    });
+    chatScrollArea.onscroll = updateScrollBottomButton;
+    scrollBottomBtn.onclick = scrollToChatBottom;
 
-    chatScrollArea.addEventListener('scroll', updateScrollBottomButton);
-    scrollBottomBtn.addEventListener('click', scrollToChatBottom);
-
-    promptInput.addEventListener('input', () => {
+    promptInput.oninput = () => {
       promptInput.style.height = 'auto';
       promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + 'px';
-    });
+    };
 
-    promptInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        handleSendOrStop();
-      }
-    });
+    promptInput.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSendOrStop(); }
+    };
 
-    sendStopBtn.addEventListener('click', handleSendOrStop);
+    sendStopBtn.onclick = handleSendOrStop;
 
-    // Direct file picker on "+" click without asking file type
-    attachPlusBtn.addEventListener('click', () => {
-      fileInput.accept = '*/*';
-      fileInput.click();
-    });
+    attachPlusBtn.onclick = () => { fileInput.accept = '*/*'; fileInput.click(); };
 
-    imageGenToggleBtn.addEventListener('click', () => {
+    imageGenToggleBtn.onclick = () => {
       isImageGenMode = !isImageGenMode;
       imageGenToggleBtn.classList.toggle('active', isImageGenMode);
-      promptInput.placeholder = isImageGenMode
-        ? '生成したい画像のイメージを入力...'
-        : 'Gemini に相談する...';
+      promptInput.placeholder = isImageGenMode ? '生成したい画像のプロンプト...' : 'Gemini に相談する...';
       applyThemeAndBadge();
-    });
+    };
 
-    fileInput.addEventListener('change', async (e) => {
+    fileInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
         if (f.type && f.type.startsWith('image/')) {
-          const compressed = await compressImageFile(f);
-          pendingFiles.push({
-            name: f.name,
-            type: compressed.type,
-            dataUrl: compressed.dataUrl,
-            base64Data: compressed.base64Data
-          });
+          const comp = await compressImageFile(f);
+          pendingFiles.push({ name: f.name, type: comp.type, dataUrl: comp.dataUrl, base64Data: comp.base64Data });
         } else {
-          const dataUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => resolve('');
-            reader.readAsDataURL(f);
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.readAsDataURL(f);
           });
-          const base64Data = typeof dataUrl === 'string' && dataUrl.includes(',')
-            ? dataUrl.split(',')[1]
-            : '';
-          pendingFiles.push({
-            name: f.name,
-            type: f.type || 'application/octet-stream',
-            dataUrl,
-            base64Data
-          });
+          pendingFiles.push({ name: f.name, type: f.type || 'application/octet-stream', dataUrl, base64Data: dataUrl.split(',')[1] || '' });
         }
       }
       fileInput.value = '';
       renderPendingAttachments();
-    });
+    };
 
-    openSettingsBtn.addEventListener('click', () => {
+    openSettingsBtn.onclick = () => {
       apiKeyInput.value = settings.apiKey || '';
-      modelSelect.value = settings.model || 'gemini-3.5-flash-lite';
-      customModelInput.value = settings.customModel || '';
-      customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none';
+      
+      // モデルがセレクトボックスに存在するかチェックし、なければカスタムとして扱う
+      const matchingOpt = Array.from(modelSelect.options).some(opt => opt.value === settings.model);
+      if (matchingOpt && settings.model !== 'custom') {
+        modelSelect.value = settings.model;
+        customModelInput.value = '';
+        customModelInput.style.display = 'none';
+      } else {
+        modelSelect.value = 'custom';
+        customModelInput.value = settings.model || '';
+        customModelInput.style.display = 'block';
+      }
+
       imageModelInput.value = settings.imageModel || DEFAULT_SETTINGS.imageModel;
+      contextLimitSelect.value = settings.contextLimit || '20';
       systemPromptInput.value = settings.systemPrompt || '';
       themeSelect.value = settings.theme || 'light';
       settingsModal.classList.add('open');
-    });
+    };
 
-    modelSelect.addEventListener('change', () => {
-      customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none';
-    });
+    modelSelect.onchange = () => { customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none'; };
 
-    function closeSettings() {
-      settingsModal.classList.remove('open');
-    }
+    function closeSettings() { settingsModal.classList.remove('open'); }
+    closeSettingsBtn.onclick = closeSettings;
+    cancelSettingsBtn.onclick = closeSettings;
+    settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
 
-    closeSettingsBtn.addEventListener('click', closeSettings);
-    cancelSettingsBtn.addEventListener('click', closeSettings);
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) closeSettings();
-    });
-
-    saveSettingsBtn.addEventListener('click', () => {
+    saveSettingsBtn.onclick = () => {
       settings.apiKey = apiKeyInput.value.trim();
-      settings.model = modelSelect.value;
+      settings.model = modelSelect.value === 'custom' ? (customModelInput.value.trim() || 'gemini-3.5-flash') : modelSelect.value;
       settings.customModel = customModelInput.value.trim();
       settings.imageModel = imageModelInput.value.trim() || DEFAULT_SETTINGS.imageModel;
+      settings.contextLimit = contextLimitSelect.value;
       settings.systemPrompt = systemPromptInput.value;
       settings.theme = themeSelect.value;
       saveSettingsToStorage();
       applyThemeAndBadge();
       closeSettings();
-    });
+    };
 
-    clearAllChatsBtn.addEventListener('click', () => {
-      if (!confirm('すべてのトーク履歴を本当に削除しますか？')) return;
+    clearAllChatsBtn.onclick = () => {
+      if (!confirm('全トーク履歴を削除しますか？')) return;
       chats = [];
       activeChatId = null;
       saveChats();
       createChat(true);
       closeSettings();
-    });
+    };
 
-    if (window.innerWidth <= 768) {
-      sidebar.classList.add('collapsed');
-    }
+    exportDataBtn.onclick = () => {
+      try {
+        const jsonStr = JSON.stringify(chats, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const dlAnchor = document.createElement('a');
+        dlAnchor.href = url;
+        dlAnchor.download = `gemini_chats_backup_${Date.now()}.json`;
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('エクスポートに失敗しました: ' + err.message);
+      }
+    };
+
+    importDataBtn.onclick = () => { importFileInput.click(); };
+    importFileInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (Array.isArray(imported)) {
+            chats = imported;
+            activeChatId = chats[0] ? chats[0].id : null;
+            saveChats();
+            if (!activeChatId) createChat(true);
+            else { renderSidebar(); renderMessages(true); }
+            alert('チャット履歴を正常にインポートしました！');
+            closeSettings();
+          } else {
+            alert('無効なJSONファイルです。');
+          }
+        } catch {
+          alert('ファイルの読み込みに失敗しました。');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
     applyThemeAndBadge();
-    if (chats.length === 0) {
-      createChat(true);
-    } else {
-      renderSidebar();
-      renderMessages(true);
-    }
+    if (chats.length === 0) createChat(true);
+    else { renderSidebar(); renderMessages(true); }
   </script>
 </body>
 </html>
