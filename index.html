@@ -1,7 +1,4 @@
 <!DOCTYPE html>
-
-<!--AQ.Ab8RN6KnIQmQNSTQL_uwhZeOGcNi7j1vMLH6eJzGwuXRJNtXgA-->
-
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -82,7 +79,7 @@
       overflow: hidden;
     }
 
-    /* Sidebar - PC/General */
+    /* Sidebar */
     .sidebar {
       width: var(--sidebar-width);
       background-color: var(--bg-sidebar);
@@ -225,7 +222,6 @@
     }
 
     .top-left { display: flex; align-items: center; gap: 10px; }
-    .top-right { display: flex; align-items: center; gap: 6px; }
 
     .icon-btn {
       width: 38px;
@@ -293,11 +289,26 @@
 
     .user-message-container {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: flex-end;
+      justify-content: flex-end;
       max-width: 85%;
-      gap: 4px;
+      gap: 6px;
     }
+
+    .user-msg-actions-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .message-row.user:hover .user-msg-actions-left { opacity: 1; }
+    @media (hover: none) { .user-msg-actions-left { opacity: 1; } }
 
     .user-bubble {
       background-color: var(--bg-user-bubble);
@@ -309,22 +320,10 @@
       word-break: break-word;
       overflow-wrap: anywhere;
       text-align: left;
-      width: 100%;
+      min-width: 0;
     }
 
     .user-text-content { white-space: pre-wrap; margin: 0; padding: 0; }
-
-    .user-msg-actions-bottom {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      align-self: flex-start;
-    }
-
-    .message-row.user:hover .user-msg-actions-bottom { opacity: 1; }
-    @media (hover: none) { .user-msg-actions-bottom { opacity: 1; } }
 
     .user-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
@@ -547,13 +546,46 @@
     .form-control:focus { border-color: var(--accent); }
     .form-hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
+    .api-history-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .api-history-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-icon-outline {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .btn-icon-outline:hover:not(:disabled) {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-icon-outline:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .modal-footer {
       padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
 
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 35; }
 
-    /* モバイル / サイドバー折りたたみ時のオーバーレイ表示制御 */
     @media (max-width: 768px) {
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar:not(.collapsed) { transform: translateX(0); }
@@ -643,19 +675,26 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="apiKeyInput">Gemini API キー</label>
-          <input id="apiKeyInput" type="password" name="gemini-api-key" class="form-control" placeholder="AIzaSy..." autocomplete="current-password" />
-          <div class="form-hint">Google AI Studio で取得した API キーを入力してください。</div>
+          <label for="apiKeyHistorySelect">Gemini API キー</label>
+          <div id="apiHistoryRow" class="api-history-row" style="display:none;">
+            <select id="apiKeyHistorySelect" class="form-control" title="保存済みのAPIキーから選択"></select>
+            <button id="deleteApiKeyBtn" type="button" class="btn-icon-outline" title="選択中のAPIキーを履歴から削除">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+          <input id="apiKeyInput" type="password" class="form-control" placeholder="新しいAPIキーを入力 (AIzaSy...)" autocomplete="off" />
+          <div class="form-hint">保存すると履歴に追加され、次回からプルダウンで切り替えられます。</div>
         </div>
 
         <div class="form-group">
           <label for="modelSelect">テキスト会話モデル</label>
           <select id="modelSelect" class="form-control">
             <option value="gemini-3.5-flash">gemini-3.5-flash（推奨・高速）</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量・低遅延）</option>
             <option value="gemini-3.5-pro">gemini-3.5-pro</option>
             <option value="custom">カスタムモデル名...</option>
           </select>
-          <input id="customModelInput" type="text" class="form-control" placeholder="例: gemini-3.5-flash" style="display:none; margin-top:6px;" />
+          <input id="customModelInput" type="text" class="form-control" placeholder="例: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
         </div>
 
         <div class="form-group">
@@ -715,6 +754,7 @@
 
     const DEFAULT_SETTINGS = {
       apiKey: '',
+      savedApiKeys: [],
       model: 'gemini-3.5-flash',
       customModel: '',
       imageModel: 'gemini-3.5-flash',
@@ -756,6 +796,9 @@
     const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
     const saveSettingsBtn = document.getElementById('saveSettingsBtn');
     const clearAllChatsBtn = document.getElementById('clearAllChatsBtn');
+    const apiHistoryRow = document.getElementById('apiHistoryRow');
+    const apiKeyHistorySelect = document.getElementById('apiKeyHistorySelect');
+    const deleteApiKeyBtn = document.getElementById('deleteApiKeyBtn');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const modelSelect = document.getElementById('modelSelect');
     const customModelInput = document.getElementById('customModelInput');
@@ -770,7 +813,14 @@
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+        const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+        if (!Array.isArray(parsed.savedApiKeys)) {
+          parsed.savedApiKeys = [];
+        }
+        if (parsed.apiKey && !parsed.savedApiKeys.includes(parsed.apiKey)) {
+          parsed.savedApiKeys.unshift(parsed.apiKey);
+        }
+        return parsed;
       } catch {
         return { ...DEFAULT_SETTINGS };
       }
@@ -782,6 +832,39 @@
       } catch (e) {
         console.warn('Settings save failed:', e);
       }
+    }
+
+    function formatMaskedApiKey(key, idx) {
+      if (!key) return '';
+      const masked = key.length > 12
+        ? `${key.slice(0, 8)}...${key.slice(-4)}`
+        : `${key.slice(0, 4)}...`;
+      return `キー ${idx + 1} (${masked})`;
+    }
+
+    function renderApiKeyHistoryDropdown(selectedKey = '') {
+      const keys = settings.savedApiKeys || [];
+      if (keys.length === 0) {
+        apiHistoryRow.style.display = 'none';
+        return;
+      }
+      apiHistoryRow.style.display = 'flex';
+      apiKeyHistorySelect.innerHTML = '';
+
+      const newOpt = document.createElement('option');
+      newOpt.value = '';
+      newOpt.textContent = '保存済みキーを選択 / 新規入力...';
+      apiKeyHistorySelect.appendChild(newOpt);
+
+      keys.forEach((k, idx) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = formatMaskedApiKey(k, idx);
+        apiKeyHistorySelect.appendChild(opt);
+      });
+
+      apiKeyHistorySelect.value = keys.includes(selectedKey) ? selectedKey : '';
+      deleteApiKeyBtn.disabled = !apiKeyHistorySelect.value;
     }
 
     function loadChats() {
@@ -1085,34 +1168,8 @@
             const container = document.createElement('div');
             container.className = 'user-message-container';
 
-            const bubble = document.createElement('div');
-            bubble.className = 'user-bubble';
-
-            if (msg.attachments && msg.attachments.length > 0) {
-              const attWrap = document.createElement('div');
-              attWrap.className = 'user-attachments';
-              msg.attachments.forEach(att => {
-                const chip = document.createElement('div');
-                chip.className = 'attachment-chip-preview';
-                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
-                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
-                } else {
-                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name)}</span></div>`;
-                }
-                attWrap.appendChild(chip);
-              });
-              bubble.appendChild(attWrap);
-            }
-
-            if (msg.text) {
-              const textDiv = document.createElement('div');
-              textDiv.className = 'user-text-content';
-              textDiv.textContent = msg.text;
-              bubble.appendChild(textDiv);
-            }
-
-            const actions = document.createElement('div');
-            actions.className = 'user-msg-actions-bottom';
+            const actionsLeft = document.createElement('div');
+            actionsLeft.className = 'user-msg-actions-left';
 
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
@@ -1142,11 +1199,47 @@
               renderMessages(false);
             };
 
-            actions.appendChild(editBtn);
-            actions.appendChild(delBtn);
+            const jumpUserTopBtn = document.createElement('button');
+            jumpUserTopBtn.type = 'button';
+            jumpUserTopBtn.className = 'icon-btn-sm';
+            jumpUserTopBtn.title = '先頭へ';
+            jumpUserTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpUserTopBtn.onclick = () => {
+              row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
 
+            actionsLeft.appendChild(editBtn);
+            actionsLeft.appendChild(delBtn);
+            actionsLeft.appendChild(jumpUserTopBtn);
+
+            const bubble = document.createElement('div');
+            bubble.className = 'user-bubble';
+
+            if (msg.attachments && msg.attachments.length > 0) {
+              const attWrap = document.createElement('div');
+              attWrap.className = 'user-attachments';
+              msg.attachments.forEach(att => {
+                const chip = document.createElement('div');
+                chip.className = 'attachment-chip-preview';
+                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
+                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
+                } else {
+                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name)}</span></div>`;
+                }
+                attWrap.appendChild(chip);
+              });
+              bubble.appendChild(attWrap);
+            }
+
+            if (msg.text) {
+              const textDiv = document.createElement('div');
+              textDiv.className = 'user-text-content';
+              textDiv.textContent = msg.text;
+              bubble.appendChild(textDiv);
+            }
+
+            container.appendChild(actionsLeft);
             container.appendChild(bubble);
-            container.appendChild(actions);
             row.appendChild(container);
           }
         } else {
@@ -1562,10 +1655,37 @@
       renderPendingAttachments();
     };
 
+    // API Key History Dropdown & Input Sync
+    apiKeyHistorySelect.onchange = () => {
+      const selected = apiKeyHistorySelect.value;
+      apiKeyInput.value = selected;
+      deleteApiKeyBtn.disabled = !selected;
+    };
+
+    apiKeyInput.oninput = () => {
+      const typed = apiKeyInput.value.trim();
+      const keys = settings.savedApiKeys || [];
+      apiKeyHistorySelect.value = keys.includes(typed) ? typed : '';
+      deleteApiKeyBtn.disabled = !apiKeyHistorySelect.value;
+    };
+
+    deleteApiKeyBtn.onclick = () => {
+      const target = apiKeyHistorySelect.value;
+      if (!target) return;
+      settings.savedApiKeys = (settings.savedApiKeys || []).filter(k => k !== target);
+      if (settings.apiKey === target) {
+        settings.apiKey = settings.savedApiKeys[0] || '';
+      }
+      apiKeyInput.value = settings.apiKey;
+      saveSettingsToStorage();
+      renderApiKeyHistoryDropdown(settings.apiKey);
+    };
+
     openSettingsBtn.onclick = () => {
-      apiKeyInput.value = settings.apiKey || '';
+      const currentKey = settings.apiKey || '';
+      apiKeyInput.value = currentKey;
+      renderApiKeyHistoryDropdown(currentKey);
       
-      // モデルがセレクトボックスに存在するかチェックし、なければカスタムとして扱う
       const matchingOpt = Array.from(modelSelect.options).some(opt => opt.value === settings.model);
       if (matchingOpt && settings.model !== 'custom') {
         modelSelect.value = settings.model;
@@ -1592,7 +1712,13 @@
     settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
 
     saveSettingsBtn.onclick = () => {
-      settings.apiKey = apiKeyInput.value.trim();
+      const enteredKey = apiKeyInput.value.trim();
+      settings.apiKey = enteredKey;
+      if (enteredKey) {
+        const filtered = (settings.savedApiKeys || []).filter(k => k !== enteredKey);
+        settings.savedApiKeys = [enteredKey, ...filtered];
+      }
+
       settings.model = modelSelect.value === 'custom' ? (customModelInput.value.trim() || 'gemini-3.5-flash') : modelSelect.value;
       settings.customModel = customModelInput.value.trim();
       settings.imageModel = imageModelInput.value.trim() || DEFAULT_SETTINGS.imageModel;
