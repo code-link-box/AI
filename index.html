@@ -1,7 +1,5 @@
 <!DOCTYPE html>
-<!--AQ.Ab8RN6KnIQmQNSTQL_uwhZeOGcNi7j1vMLH6eJzGwuXRJNtXgA-->
-<!--AQ.Ab8RN6KnIQmQNSTQL_uwhZeOGcNi7j1vMLH6eJzGwuXRJNtXgA
-AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
+<!--AQ.Ab8RN6JRoW2_oVunzq8ChXN-EkEaBT-002FAw5Vq6ovu07jDxg-->
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -68,6 +66,7 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
 
     html, body {
       height: 100%;
+      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background-color: var(--bg-main);
       color: var(--text-primary);
@@ -76,6 +75,7 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
 
     .app-container {
       display: flex;
+      height: 100%;
       height: 100dvh;
       width: 100%;
       position: relative;
@@ -424,7 +424,7 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .code-copy-sticky-anchor {
-      position: sticky; top: -36px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
+      position: sticky; top: -22px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
     }
     .code-copy-btn {
       pointer-events: auto; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; height: 28px;
@@ -439,7 +439,36 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
       border-radius: 0 0 var(--radius-md) var(--radius-md);
     }
 
-    /* Assistant Footer Actions */
+    /* Assistant Message Container & Actions */
+    .assistant-message-container {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      width: 100%;
+      gap: 6px;
+    }
+
+    .assistant-msg-actions-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      flex-shrink: 0;
+      order: 2;
+    }
+
+    .message-row.assistant:hover .assistant-msg-actions-left { opacity: 1; }
+    @media (hover: none) { .assistant-msg-actions-left { opacity: 1; } }
+
+    .assistant-content-wrap {
+      flex: 1;
+      min-width: 0;
+      order: 1;
+    }
+
     .assistant-footer-bar {
       display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding-top: 6px; flex-wrap: wrap; gap: 6px;
     }
@@ -1246,64 +1275,73 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
             row.appendChild(container);
           }
         } else {
+          const assistantContainer = document.createElement('div');
+          assistantContainer.className = 'assistant-message-container';
+
+          const actionsLeft = document.createElement('div');
+          actionsLeft.className = 'assistant-msg-actions-left';
+
+          const regenBtn = document.createElement('button');
+          regenBtn.type = 'button';
+          regenBtn.className = 'icon-btn-sm';
+          regenBtn.title = '再生成';
+          regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+          regenBtn.onclick = () => {
+            if (isGenerating) return;
+            const prevUserMsg = chat.messages[index - 1];
+            chat.messages.splice(index, 1);
+            saveChats();
+            renderMessages(true);
+            if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
+          };
+
+          const jumpTopBtn = document.createElement('button');
+          jumpTopBtn.type = 'button';
+          jumpTopBtn.className = 'icon-btn-sm';
+          jumpTopBtn.title = 'この出力の先頭へ移動';
+          jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+          jumpTopBtn.onclick = () => {
+            row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          };
+
+          actionsLeft.appendChild(regenBtn);
+          actionsLeft.appendChild(jumpTopBtn);
+
+          const contentWrap = document.createElement('div');
+          contentWrap.className = 'assistant-content-wrap';
+
           const header = document.createElement('div');
           header.className = 'assistant-header';
           header.innerHTML = `<span class="assistant-avatar">G</span><span>Gemini</span>`;
-          row.appendChild(header);
+          contentWrap.appendChild(header);
 
           const body = document.createElement('div');
           body.className = 'assistant-body';
           populateAssistantBody(body, msg);
-          row.appendChild(body);
+          contentWrap.appendChild(body);
 
-          if (!msg.isStreaming) {
+          if (!msg.isStreaming && msg.text) {
             const footer = document.createElement('div');
             footer.className = 'assistant-footer-bar';
 
             const leftGroup = document.createElement('div');
             leftGroup.className = 'assistant-footer-left';
 
-            if (msg.text) {
-              const copyWholeBtn = document.createElement('button');
-              copyWholeBtn.type = 'button';
-              copyWholeBtn.className = 'msg-pill-btn';
-              copyWholeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
-              copyWholeBtn.onclick = async () => {
-                await navigator.clipboard.writeText(msg.text || '');
-                copyWholeBtn.querySelector('span').textContent = '完了';
-                setTimeout(() => { copyWholeBtn.querySelector('span').textContent = 'コピー'; }, 1500);
-              };
-              leftGroup.appendChild(copyWholeBtn);
-            }
-
-            const regenBtn = document.createElement('button');
-            regenBtn.type = 'button';
-            regenBtn.className = 'msg-pill-btn';
-            regenBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg><span>再生成</span>';
-            regenBtn.onclick = () => {
-              if (isGenerating) return;
-              const prevUserMsg = chat.messages[index - 1];
-              chat.messages.splice(index, 1);
-              saveChats();
-              renderMessages(true);
-              if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
+            const copyWholeBtn = document.createElement('button');
+            copyWholeBtn.type = 'button';
+            copyWholeBtn.className = 'msg-pill-btn';
+            copyWholeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
+            copyWholeBtn.onclick = async () => {
+              await navigator.clipboard.writeText(msg.text || '');
+              copyWholeBtn.querySelector('span').textContent = '完了';
+              setTimeout(() => { copyWholeBtn.querySelector('span').textContent = 'コピー'; }, 1500);
             };
-            leftGroup.appendChild(regenBtn);
-
-            const rightGroup = document.createElement('div');
-            rightGroup.className = 'assistant-footer-right';
-
-            const jumpTopBtn = document.createElement('button');
-            jumpTopBtn.type = 'button';
-            jumpTopBtn.className = 'msg-pill-btn';
-            jumpTopBtn.title = 'この出力の先頭へ移動';
-            jumpTopBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg><span>先頭へ</span>';
-            jumpTopBtn.onclick = () => {
-              row.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            };
-            rightGroup.appendChild(jumpTopBtn);
+            leftGroup.appendChild(copyWholeBtn);
+            footer.appendChild(leftGroup);
 
             if (msg.hasError) {
+              const rightGroup = document.createElement('div');
+              rightGroup.className = 'assistant-footer-right';
               const retryBtn = document.createElement('button');
               retryBtn.type = 'button';
               retryBtn.className = 'msg-pill-btn primary';
@@ -1319,12 +1357,15 @@ AQ.Ab8RN6Kgx1bI7UpM8ZvfnzKhhfcP8zvHJmDYHsal-t0q7RKOKA-->
                 if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
               };
               rightGroup.appendChild(retryBtn);
+              footer.appendChild(rightGroup);
             }
 
-            footer.appendChild(leftGroup);
-            footer.appendChild(rightGroup);
-            row.appendChild(footer);
+            contentWrap.appendChild(footer);
           }
+
+          assistantContainer.appendChild(contentWrap);
+          assistantContainer.appendChild(actionsLeft);
+          row.appendChild(assistantContainer);
         }
 
         chatContainer.appendChild(row);
