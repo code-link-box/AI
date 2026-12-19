@@ -161,6 +161,7 @@
       transition: background-color 0.15s ease;
       gap: 6px;
       min-height: 40px;
+      user-select: none;
     }
 
     .chat-item:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
@@ -172,6 +173,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       line-height: 1.35;
+      pointer-events: none;
     }
 
     .chat-item-actions {
@@ -644,9 +646,14 @@
             <span id="activeModelBadge" class="model-badge">gemini-3.5-flash</span>
           </div>
         </div>
-        <button id="openSettingsBtn" class="icon-btn" title="設定" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-        </button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="shareChatBtn" class="icon-btn" title="共有コードを発行" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          </button>
+          <button id="openSettingsBtn" class="icon-btn" title="設定" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
       </header>
 
       <div id="chatScrollArea" class="chat-scroll-area">
@@ -682,6 +689,34 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- Share Code Modal -->
+  <div id="shareModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>トークの共有コード</h2>
+        <button id="closeShareModalBtn" class="icon-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>現在のトークを他端末に移行・共有</label>
+          <div class="form-hint">このコードをコピーして別の端末（または別ブラウザ）で読み込ませると、このトークを丸ごと再現できます。</div>
+          <textarea id="shareCodeOutput" rows="4" class="form-control" readonly style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
+        </div>
+        <div class="form-group" style="border-top:1px solid var(--border-color); padding-top:14px;">
+          <label for="importShareCodeInput">共有コードからトークを追加・インポート</label>
+          <div class="form-hint">他端末で発行した共有コードをここに貼り付けてください。</div>
+          <textarea id="importShareCodeInput" rows="3" class="form-control" placeholder="ここに共有コードを貼り付け..." style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="copyShareCodeBtn" class="btn-sm" type="button">コードをコピー</button>
+        <button id="applyShareCodeBtn" class="btn-sm primary" type="button">コードを読み込む</button>
+      </div>
+    </div>
   </div>
 
   <!-- Settings Modal -->
@@ -745,15 +780,6 @@
             <option value="dark">ダークモード</option>
           </select>
         </div>
-
-        <div class="form-group" style="border-top:1px solid var(--border-color); padding-top:14px;">
-          <label>チャットの保存と復元</label>
-          <div style="display:flex; gap:8px; margin-top:4px;">
-            <button id="exportDataBtn" class="btn-sm" type="button">チャットを保存 (JSON)</button>
-            <button id="importDataBtn" class="btn-sm" type="button">復元 (インポート)</button>
-            <input id="importFileInput" type="file" accept=".json" hidden />
-          </div>
-        </div>
       </div>
       <div class="modal-footer">
         <button id="clearAllChatsBtn" class="btn-sm" style="color: var(--danger); border-color: var(--danger);" type="button">全トーク削除</button>
@@ -810,6 +836,14 @@
     const pendingAttachmentsEl = document.getElementById('pendingAttachments');
     const activeModelBadge = document.getElementById('activeModelBadge');
 
+    const shareChatBtn = document.getElementById('shareChatBtn');
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+    const shareCodeOutput = document.getElementById('shareCodeOutput');
+    const importShareCodeInput = document.getElementById('importShareCodeInput');
+    const copyShareCodeBtn = document.getElementById('copyShareCodeBtn');
+    const applyShareCodeBtn = document.getElementById('applyShareCodeBtn');
+
     const settingsModal = document.getElementById('settingsModal');
     const openSettingsBtn = document.getElementById('openSettingsBtn');
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
@@ -826,17 +860,12 @@
     const contextLimitSelect = document.getElementById('contextLimitSelect');
     const systemPromptInput = document.getElementById('systemPromptInput');
     const themeSelect = document.getElementById('themeSelect');
-    const exportDataBtn = document.getElementById('exportDataBtn');
-    const importDataBtn = document.getElementById('importDataBtn');
-    const importFileInput = document.getElementById('importFileInput');
 
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
         const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
-        if (!Array.isArray(parsed.savedApiKeys)) {
-          parsed.savedApiKeys = [];
-        }
+        if (!Array.isArray(parsed.savedApiKeys)) parsed.savedApiKeys = [];
         if (parsed.apiKey && !parsed.savedApiKeys.includes(parsed.apiKey)) {
           parsed.savedApiKeys.unshift(parsed.apiKey);
         }
@@ -856,9 +885,7 @@
 
     function formatMaskedApiKey(key, idx) {
       if (!key) return '';
-      const masked = key.length > 12
-        ? `${key.slice(0, 8)}...${key.slice(-4)}`
-        : `${key.slice(0, 4)}...`;
+      const masked = key.length > 12 ? `${key.slice(0, 8)}...${key.slice(-4)}` : `${key.slice(0, 4)}...`;
       return `キー ${idx + 1} (${masked})`;
     }
 
@@ -910,7 +937,12 @@
             hasError: m.hasError || false
           };
           if (m.attachments && m.attachments.length > 0) {
-            cleanMsg.attachments = m.attachments.map(att => ({ name: att.name, type: att.type }));
+            cleanMsg.attachments = m.attachments.map(att => ({
+              name: att.name,
+              type: att.type,
+              dataUrl: att.dataUrl || '',
+              base64Data: att.base64Data || ''
+            }));
           }
           if (m.generatedImages && m.generatedImages.length > 0) {
             cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 350000);
@@ -1007,8 +1039,10 @@
         item.appendChild(titleSpan);
         item.appendChild(actions);
 
-        item.onclick = () => {
-          if (isGenerating) return;
+        // タッチ＆マウス両対応：pointerdownで1回タップにより即座に切り替えを確定
+        item.onpointerdown = (e) => {
+          if (e.target.closest('.chat-item-actions')) return;
+          if (isGenerating || activeChatId === chat.id) return;
           activeChatId = chat.id;
           editingMessageId = null;
           saveChats();
@@ -1215,7 +1249,6 @@
             }
             contentWrap.appendChild(bubble);
 
-            // User Footer Actions (Underneath bubble)
             const footerActions = document.createElement('div');
             footerActions.className = 'msg-footer-actions';
 
@@ -1278,7 +1311,6 @@
           contentWrap.appendChild(body);
 
           if (!msg.isStreaming) {
-            // Assistant Footer Actions (Underneath output)
             const footerActions = document.createElement('div');
             footerActions.className = 'msg-footer-actions';
 
@@ -1682,6 +1714,56 @@
       renderPendingAttachments();
     };
 
+    // 共有コードモーダル関連
+    shareChatBtn.onclick = () => {
+      const chat = getActiveChat();
+      try {
+        const jsonStr = JSON.stringify(chat);
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        shareCodeOutput.value = encoded;
+      } catch (err) {
+        shareCodeOutput.value = '共有コードの生成に失敗しました: ' + err.message;
+      }
+      importShareCodeInput.value = '';
+      shareModal.classList.add('open');
+    };
+
+    function closeShareModal() { shareModal.classList.remove('open'); }
+    closeShareModalBtn.onclick = closeShareModal;
+    shareModal.onclick = (e) => { if (e.target === shareModal) closeShareModal(); };
+
+    copyShareCodeBtn.onclick = async () => {
+      if (!shareCodeOutput.value) return;
+      await navigator.clipboard.writeText(shareCodeOutput.value);
+      copyShareCodeBtn.textContent = 'コピー完了！';
+      setTimeout(() => { copyShareCodeBtn.textContent = 'コードをコピー'; }, 1800);
+    };
+
+    applyShareCodeBtn.onclick = () => {
+      const code = importShareCodeInput.value.trim();
+      if (!code) {
+        alert('共有コードを入力してください。');
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(code)));
+        const importedChat = JSON.parse(jsonStr);
+        if (!importedChat.id || !Array.isArray(importedChat.messages)) {
+          throw new Error('無効なフォーマットです。');
+        }
+        importedChat.id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        chats.unshift(importedChat);
+        activeChatId = importedChat.id;
+        saveChats();
+        renderSidebar();
+        renderMessages(true);
+        alert(`トーク「${importedChat.title}」を正常にインポートしました！`);
+        closeShareModal();
+      } catch (err) {
+        alert('共有コードの読み込みに失敗しました。正しいコードか確認してください。');
+      }
+    };
+
     // API Key History Dropdown & Input Sync
     apiKeyHistorySelect.onchange = () => {
       const selected = apiKeyHistorySelect.value;
@@ -1764,49 +1846,6 @@
       saveChats();
       createChat(true);
       closeSettings();
-    };
-
-    exportDataBtn.onclick = () => {
-      try {
-        const jsonStr = JSON.stringify(chats, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const dlAnchor = document.createElement('a');
-        dlAnchor.href = url;
-        dlAnchor.download = `gemini_chats_backup_${Date.now()}.json`;
-        document.body.appendChild(dlAnchor);
-        dlAnchor.click();
-        dlAnchor.remove();
-        URL.revokeObjectURL(url);
-      } catch (err) {
-        alert('エクスポートに失敗しました: ' + err.message);
-      }
-    };
-
-    importDataBtn.onclick = () => { importFileInput.click(); };
-    importFileInput.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        try {
-          const imported = JSON.parse(evt.target.result);
-          if (Array.isArray(imported)) {
-            chats = imported;
-            activeChatId = chats[0] ? chats[0].id : null;
-            saveChats();
-            if (!activeChatId) createChat(true);
-            else { renderSidebar(); renderMessages(true); }
-            alert('チャット履歴を正常にインポートしました！');
-            closeSettings();
-          } else {
-            alert('無効なJSONファイルです。');
-          }
-        } catch {
-          alert('ファイルの読み込みに失敗しました。');
-        }
-      };
-      reader.readAsText(file);
     };
 
     if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
