@@ -289,29 +289,15 @@
     /* Message Rows */
     .message-row { display: flex; flex-direction: column; width: 100%; scroll-margin-top: 16px; }
     .message-row.user { align-items: flex-end; }
+    .message-row.assistant { align-items: flex-start; }
 
-    .user-message-container {
-      display: flex;
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: flex-end;
-      max-width: 85%;
-      gap: 6px;
-    }
-
-    .user-msg-actions-left {
+    /* User Message Container & Footer Actions */
+    .user-content-wrap {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 2px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      flex-shrink: 0;
+      align-items: flex-end;
+      max-width: 85%;
     }
-
-    .message-row.user:hover .user-msg-actions-left { opacity: 1; }
-    @media (hover: none) { .user-msg-actions-left { opacity: 1; } }
 
     .user-bubble {
       background-color: var(--bg-user-bubble);
@@ -324,10 +310,10 @@
       overflow-wrap: anywhere;
       text-align: left;
       min-width: 0;
+      width: 100%;
     }
 
     .user-text-content { white-space: pre-wrap; margin: 0; padding: 0; }
-
     .user-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 
     .attachment-chip-preview {
@@ -337,11 +323,9 @@
       background: var(--bg-main);
       max-width: 220px;
     }
-
     .attachment-chip-preview img, .attachment-chip-preview video {
       display: block; max-width: 220px; max-height: 160px; object-fit: cover;
     }
-
     .attachment-file-badge {
       display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 12px; color: var(--text-primary);
     }
@@ -352,12 +336,10 @@
       border: 1.5px solid var(--accent); border-radius: var(--radius-md); padding: 10px;
       display: flex; flex-direction: column; gap: 8px;
     }
-
     .edit-textarea {
       width: 100%; min-height: 76px; border: none; background: transparent;
       color: var(--text-primary); font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical; outline: none;
     }
-
     .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
     .btn-sm {
@@ -370,7 +352,9 @@
     .btn-sm.primary:hover { background-color: var(--accent-hover); }
 
     /* Assistant Message */
-    .message-row.assistant { align-items: flex-start; }
+    .assistant-content-wrap {
+      width: 100%;
+    }
 
     .assistant-header {
       display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--accent);
@@ -424,7 +408,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .code-copy-sticky-anchor {
-      position: sticky; top: -22px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
+      position: sticky; top: -14px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
     }
     .code-copy-btn {
       pointer-events: auto; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; height: 28px;
@@ -439,43 +423,47 @@
       border-radius: 0 0 var(--radius-md) var(--radius-md);
     }
 
-    /* Assistant Message Container & Actions */
-    .assistant-message-container {
+    /* Message Footer Action Bars (Underneath messages) */
+    .msg-footer-actions {
       display: flex;
-      flex-direction: row;
-      align-items: flex-end;
-      width: 100%;
-      gap: 6px;
-    }
-
-    .assistant-msg-actions-left {
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      gap: 2px;
+      gap: 4px;
+      margin-top: 6px;
       opacity: 0;
       transition: opacity 0.15s ease;
-      flex-shrink: 0;
-      order: 2;
     }
 
-    .message-row.assistant:hover .assistant-msg-actions-left { opacity: 1; }
-    @media (hover: none) { .assistant-msg-actions-left { opacity: 1; } }
+    .message-row:hover .msg-footer-actions { opacity: 1; }
+    @media (hover: none) { .msg-footer-actions { opacity: 1; } }
 
-    .assistant-content-wrap {
-      flex: 1;
-      min-width: 0;
-      order: 1;
-    }
+    .message-row.user .msg-footer-actions { justify-content: flex-end; }
+    .message-row.assistant .msg-footer-actions { justify-content: flex-start; }
 
-    .assistant-footer-bar {
-      display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; padding-top: 6px; flex-wrap: wrap; gap: 6px;
+    .icon-btn-sm {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .assistant-footer-left, .assistant-footer-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn-sm:hover { background-color: rgba(109, 40, 217, 0.12); color: var(--accent); }
+    .icon-btn-sm.delete:hover { background-color: var(--danger-soft); color: var(--danger); }
+
+    .assistant-error-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
 
     .msg-pill-btn {
-      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
       border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-secondary);
       font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; text-decoration: none;
     }
@@ -622,7 +610,7 @@
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
       .sidebar:not(.collapsed) { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
-      .user-message-container { max-width: 92%; }
+      .user-content-wrap { max-width: 92%; }
       .img-gen-toggle-btn span { display: none; }
       .img-gen-toggle-btn { padding: 0 9px; }
     }
@@ -1197,11 +1185,39 @@
             editBox.appendChild(actions);
             row.appendChild(editBox);
           } else {
-            const container = document.createElement('div');
-            container.className = 'user-message-container';
+            const contentWrap = document.createElement('div');
+            contentWrap.className = 'user-content-wrap';
 
-            const actionsLeft = document.createElement('div');
-            actionsLeft.className = 'user-msg-actions-left';
+            const bubble = document.createElement('div');
+            bubble.className = 'user-bubble';
+
+            if (msg.attachments && msg.attachments.length > 0) {
+              const attWrap = document.createElement('div');
+              attWrap.className = 'user-attachments';
+              msg.attachments.forEach(att => {
+                const chip = document.createElement('div');
+                chip.className = 'attachment-chip-preview';
+                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
+                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
+                } else {
+                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name)}</span></div>`;
+                }
+                attWrap.appendChild(chip);
+              });
+              bubble.appendChild(attWrap);
+            }
+
+            if (msg.text) {
+              const textDiv = document.createElement('div');
+              textDiv.className = 'user-text-content';
+              textDiv.textContent = msg.text;
+              bubble.appendChild(textDiv);
+            }
+            contentWrap.appendChild(bubble);
+
+            // User Footer Actions (Underneath bubble)
+            const footerActions = document.createElement('div');
+            footerActions.className = 'msg-footer-actions';
 
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
@@ -1231,82 +1247,23 @@
               renderMessages(false);
             };
 
-            const jumpUserTopBtn = document.createElement('button');
-            jumpUserTopBtn.type = 'button';
-            jumpUserTopBtn.className = 'icon-btn-sm';
-            jumpUserTopBtn.title = '先頭へ';
-            jumpUserTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
-            jumpUserTopBtn.onclick = () => {
+            const jumpTopBtn = document.createElement('button');
+            jumpTopBtn.type = 'button';
+            jumpTopBtn.className = 'icon-btn-sm';
+            jumpTopBtn.title = '先頭へ';
+            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.onclick = () => {
               row.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
 
-            actionsLeft.appendChild(editBtn);
-            actionsLeft.appendChild(delBtn);
-            actionsLeft.appendChild(jumpUserTopBtn);
+            footerActions.appendChild(editBtn);
+            footerActions.appendChild(delBtn);
+            footerActions.appendChild(jumpTopBtn);
+            contentWrap.appendChild(footerActions);
 
-            const bubble = document.createElement('div');
-            bubble.className = 'user-bubble';
-
-            if (msg.attachments && msg.attachments.length > 0) {
-              const attWrap = document.createElement('div');
-              attWrap.className = 'user-attachments';
-              msg.attachments.forEach(att => {
-                const chip = document.createElement('div');
-                chip.className = 'attachment-chip-preview';
-                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
-                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
-                } else {
-                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name)}</span></div>`;
-                }
-                attWrap.appendChild(chip);
-              });
-              bubble.appendChild(attWrap);
-            }
-
-            if (msg.text) {
-              const textDiv = document.createElement('div');
-              textDiv.className = 'user-text-content';
-              textDiv.textContent = msg.text;
-              bubble.appendChild(textDiv);
-            }
-
-            container.appendChild(actionsLeft);
-            container.appendChild(bubble);
-            row.appendChild(container);
+            row.appendChild(contentWrap);
           }
         } else {
-          const assistantContainer = document.createElement('div');
-          assistantContainer.className = 'assistant-message-container';
-
-          const actionsLeft = document.createElement('div');
-          actionsLeft.className = 'assistant-msg-actions-left';
-
-          const regenBtn = document.createElement('button');
-          regenBtn.type = 'button';
-          regenBtn.className = 'icon-btn-sm';
-          regenBtn.title = '再生成';
-          regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
-          regenBtn.onclick = () => {
-            if (isGenerating) return;
-            const prevUserMsg = chat.messages[index - 1];
-            chat.messages.splice(index, 1);
-            saveChats();
-            renderMessages(true);
-            if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
-          };
-
-          const jumpTopBtn = document.createElement('button');
-          jumpTopBtn.type = 'button';
-          jumpTopBtn.className = 'icon-btn-sm';
-          jumpTopBtn.title = 'この出力の先頭へ移動';
-          jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
-          jumpTopBtn.onclick = () => {
-            row.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          };
-
-          actionsLeft.appendChild(regenBtn);
-          actionsLeft.appendChild(jumpTopBtn);
-
           const contentWrap = document.createElement('div');
           contentWrap.className = 'assistant-content-wrap';
 
@@ -1320,28 +1277,58 @@
           populateAssistantBody(body, msg);
           contentWrap.appendChild(body);
 
-          if (!msg.isStreaming && msg.text) {
-            const footer = document.createElement('div');
-            footer.className = 'assistant-footer-bar';
+          if (!msg.isStreaming) {
+            // Assistant Footer Actions (Underneath output)
+            const footerActions = document.createElement('div');
+            footerActions.className = 'msg-footer-actions';
 
-            const leftGroup = document.createElement('div');
-            leftGroup.className = 'assistant-footer-left';
-
-            const copyWholeBtn = document.createElement('button');
-            copyWholeBtn.type = 'button';
-            copyWholeBtn.className = 'msg-pill-btn';
-            copyWholeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
-            copyWholeBtn.onclick = async () => {
-              await navigator.clipboard.writeText(msg.text || '');
-              copyWholeBtn.querySelector('span').textContent = '完了';
-              setTimeout(() => { copyWholeBtn.querySelector('span').textContent = 'コピー'; }, 1500);
+            const regenBtn = document.createElement('button');
+            regenBtn.type = 'button';
+            regenBtn.className = 'icon-btn-sm';
+            regenBtn.title = '再生成';
+            regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+            regenBtn.onclick = () => {
+              if (isGenerating) return;
+              const prevUserMsg = chat.messages[index - 1];
+              chat.messages.splice(index, 1);
+              saveChats();
+              renderMessages(true);
+              if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
             };
-            leftGroup.appendChild(copyWholeBtn);
-            footer.appendChild(leftGroup);
+
+            const jumpTopBtn = document.createElement('button');
+            jumpTopBtn.type = 'button';
+            jumpTopBtn.className = 'icon-btn-sm';
+            jumpTopBtn.title = '先頭へ';
+            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.onclick = () => {
+              row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+
+            footerActions.appendChild(regenBtn);
+            footerActions.appendChild(jumpTopBtn);
+
+            if (msg.text) {
+              const copyBtn = document.createElement('button');
+              copyBtn.type = 'button';
+              copyBtn.className = 'icon-btn-sm';
+              copyBtn.title = 'コピー';
+              copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+              copyBtn.onclick = async () => {
+                await navigator.clipboard.writeText(msg.text || '');
+                copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                setTimeout(() => {
+                  copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+                }, 1500);
+              };
+              footerActions.appendChild(copyBtn);
+            }
+
+            contentWrap.appendChild(footerActions);
 
             if (msg.hasError) {
-              const rightGroup = document.createElement('div');
-              rightGroup.className = 'assistant-footer-right';
+              const errFooter = document.createElement('div');
+              errFooter.className = 'assistant-error-footer';
               const retryBtn = document.createElement('button');
               retryBtn.type = 'button';
               retryBtn.className = 'msg-pill-btn primary';
@@ -1356,16 +1343,12 @@
                 renderMessages(true);
                 if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
               };
-              rightGroup.appendChild(retryBtn);
-              footer.appendChild(rightGroup);
+              errFooter.appendChild(retryBtn);
+              contentWrap.appendChild(errFooter);
             }
-
-            contentWrap.appendChild(footer);
           }
 
-          assistantContainer.appendChild(contentWrap);
-          assistantContainer.appendChild(actionsLeft);
-          row.appendChild(assistantContainer);
+          row.appendChild(contentWrap);
         }
 
         chatContainer.appendChild(row);
