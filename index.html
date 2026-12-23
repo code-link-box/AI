@@ -793,9 +793,9 @@
 
   <script>
     const STORAGE_KEYS = {
-      CHATS: 'gemini_ui_chats_v36',
-      ACTIVE_ID: 'gemini_ui_active_id_v36',
-      SETTINGS: 'gemini_ui_settings_v36'
+      CHATS: 'gemini_ui_chats_v37',
+      ACTIVE_ID: 'gemini_ui_active_id_v37',
+      SETTINGS: 'gemini_ui_settings_v37'
     };
 
     const DEFAULT_SETTINGS = {
@@ -925,13 +925,13 @@
     }
 
     function buildLightweightChatsForStorage() {
-      // 直近最大30件のチャット、および各チャット直近50件のメッセージに絞って保存容量超過を防ぐ
-      const recentChats = chats.slice(0, 30);
+      // 最大15件のチャット、各メッセージは直近30件までに絞り込んで容量超過を完全防止
+      const recentChats = chats.slice(0, 15);
       return recentChats.map(c => ({
         id: c.id,
         title: c.title,
         updatedAt: c.updatedAt,
-        messages: (c.messages || []).slice(-50).map(m => {
+        messages: (c.messages || []).slice(-30).map(m => {
           const cleanMsg = {
             id: m.id,
             role: m.role,
@@ -942,12 +942,13 @@
             cleanMsg.attachments = m.attachments.map(att => ({
               name: att.name,
               type: att.type,
-              dataUrl: att.dataUrl && att.dataUrl.length < 200000 ? att.dataUrl : '',
-              base64Data: att.base64Data && att.base64Data.length < 200000 ? att.base64Data : ''
+              // 添付画像データは大きいため、履歴保存時はサムネイル程度に軽量化または除外
+              dataUrl: att.dataUrl && att.dataUrl.length < 80000 ? att.dataUrl : '',
+              base64Data: att.base64Data && att.base64Data.length < 80000 ? att.base64Data : ''
             }));
           }
           if (m.generatedImages && m.generatedImages.length > 0) {
-            cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 250000);
+            cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 100000);
           }
           return cleanMsg;
         })
@@ -960,15 +961,18 @@
         localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(lightData));
         if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
       } catch (e) {
-        console.warn('Storage limit reached, attempting emergency cleanup:', e);
+        console.warn('Storage limit reached, aggressively trimming chats:', e);
         try {
-          // さらに容量を減らして再試行
-          chats = chats.slice(0, 5);
-          chats.forEach(c => { if (c.messages && c.messages.length > 20) c.messages = c.messages.slice(-20); });
+          // さらに容量を大幅に削減（直近3件のみ、画像データなし）
+          chats = chats.slice(0, 3);
+          chats.forEach(c => {
+            if (c.messages && c.messages.length > 10) c.messages = c.messages.slice(-10);
+            c.messages.forEach(m => { delete m.attachments; delete m.generatedImages; });
+          });
           localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(buildLightweightChatsForStorage()));
           if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
         } catch (err2) {
-          alert('ブラウザのストレージ容量がいっぱいです。古いチャットや画像を削除してください。');
+          alert('ブラウザのストレージ容量が上限に達しています。「設定 > 全トーク削除」を実行してデータを整理してください。');
         }
       }
     }
@@ -1628,19 +1632,17 @@
       }
     }
 
-    function compressImageFile(file, maxDim = 1200, quality = 0.8) {
+    function compressImageFile(file, maxDim = 800, quality = 0.7) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
             let { width, height } = img;
-            if (width <= maxDim && height <= maxDim) {
-              resolve({ dataUrl: reader.result, base64Data: reader.result.split(',')[1] || '', type: file.type || 'image/jpeg' });
-              return;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
             }
-            if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-            else { width = Math.round((width * maxDim) / height); height = maxDim; }
             const canvas = document.createElement('canvas');
             canvas.width = width; canvas.height = height;
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
@@ -1854,7 +1856,8 @@
       if (!confirm('全トーク履歴を削除しますか？')) return;
       chats = [];
       activeChatId = null;
-      saveChats();
+      localStorage.removeItem(STORAGE_KEYS.CHATS);
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
       createChat(true);
       closeSettings();
     };
