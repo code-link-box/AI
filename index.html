@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Gemini Style AI Chat Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
   <style>
     :root {
       --bg-main: #ffffff;
@@ -441,22 +442,6 @@
     .message-row.user .msg-footer-actions { justify-content: flex-end; }
     .message-row.assistant .msg-footer-actions { justify-content: flex-start; }
 
-    .icon-btn-sm {
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-    .icon-btn-sm:hover { background-color: rgba(109, 40, 217, 0.12); color: var(--accent); }
-    .icon-btn-sm.delete:hover { background-color: var(--danger-soft); color: var(--danger); }
-
     .assistant-error-footer {
       display: flex;
       align-items: center;
@@ -754,8 +739,8 @@
 
         <div class="form-group">
           <label for="imageModelInput">画像生成用モデル</label>
-          <input id="imageModelInput" type="text" class="form-control" placeholder="gemini-3.5-flash" />
-          <div class="form-hint">画像生成に対応したモデル名（例: gemini-3.5-flash）。</div>
+          <input id="imageModelInput" type="text" class="form-control" placeholder="gemini-3.1-flash-image" />
+          <div class="form-hint">例: gemini-3.1-flash-image / gemini-nano-banana-3 / gemini-3-pro-image</div>
         </div>
 
         <div class="form-group">
@@ -798,12 +783,17 @@
       SETTINGS: 'gemini_ui_settings_v37'
     };
 
+    const IDB_CONFIG = {
+      DB_NAME: 'gemini_ui_media_v37',
+      STORE_NAME: 'media_items'
+    };
+
     const DEFAULT_SETTINGS = {
       apiKey: '',
       savedApiKeys: [],
       model: 'gemini-3.5-flash',
       customModel: '',
-      imageModel: 'gemini-3.5-flash',
+      imageModel: 'gemini-3.1-flash-image',
       contextLimit: '20',
       systemPrompt: '',
       theme: 'light'
@@ -817,6 +807,7 @@
     let isImageGenMode = false;
     let abortController = null;
     let editingMessageId = null;
+    let idbPromise = null;
 
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -860,6 +851,148 @@
     const contextLimitSelect = document.getElementById('contextLimitSelect');
     const systemPromptInput = document.getElementById('systemPromptInput');
     const themeSelect = document.getElementById('themeSelect');
+
+    function openMediaDb() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+            db.createObjectStore(IDB_CONFIG.STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return idbPromise;
+    }
+
+    async function putMediaItem(id, payload) {
+      const db = await openMediaDb();
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE_NAME).put({ id, ...payload });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getMediaItem(id) {
+      const db = await openMediaDb();
+      if (!db) return null;
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
+        const req = tx.objectStore(IDB_CONFIG.STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteMediaItems(ids) {
+      if (!ids || ids.length === 0) return;
+      const db = await openMediaDb();
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+        ids.forEach(id => store.delete(id));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function clearAllMediaItems() {
+      const db = await openMediaDb();
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function collectMediaIdsFromChats(chatList) {
+      const ids = new Set();
+      (chatList || []).forEach(c => {
+        (c.messages || []).forEach(m => {
+          (m.attachments || []).forEach(att => {
+            if (att.mediaId) ids.add(att.mediaId);
+          });
+          (m.generatedImageIds || []).forEach(id => ids.add(id));
+        });
+      });
+      return ids;
+    }
+
+    async function persistMessageMedia(chat, msg) {
+      if (msg.attachments && msg.attachments.length > 0) {
+        for (let i = 0; i < msg.attachments.length; i++) {
+          const att = msg.attachments[i];
+          const mediaId = att.mediaId || `att_${chat.id}_${msg.id}_${i}`;
+          att.mediaId = mediaId;
+          if (att.dataUrl || att.base64Data) {
+            await putMediaItem(mediaId, {
+              name: att.name,
+              type: att.type,
+              dataUrl: att.dataUrl || '',
+              base64Data: att.base64Data || ''
+            });
+          }
+        }
+      }
+
+      if (msg.generatedImages && msg.generatedImages.length > 0) {
+        const imgIds = [];
+        for (let i = 0; i < msg.generatedImages.length; i++) {
+          const url = msg.generatedImages[i];
+          if (!url) continue;
+          const imgId = (msg.generatedImageIds && msg.generatedImageIds[i]) || `img_${chat.id}_${msg.id}_${i}`;
+          imgIds.push(imgId);
+          await putMediaItem(imgId, {
+            type: 'image/png',
+            dataUrl: url
+          });
+        }
+        msg.generatedImageIds = imgIds;
+      }
+    }
+
+    async function hydrateChatsMedia() {
+      const db = await openMediaDb();
+      if (!db) return;
+      for (const chat of chats) {
+        for (const msg of chat.messages || []) {
+          if (msg.attachments && msg.attachments.length > 0) {
+            for (const att of msg.attachments) {
+              if (att.mediaId && (!att.dataUrl || !att.base64Data)) {
+                const rec = await getMediaItem(att.mediaId);
+                if (rec) {
+                  att.dataUrl = rec.dataUrl || att.dataUrl || '';
+                  att.base64Data = rec.base64Data || att.base64Data || '';
+                  att.type = rec.type || att.type;
+                }
+              }
+            }
+          }
+          if (msg.generatedImageIds && msg.generatedImageIds.length > 0) {
+            const imgs = [];
+            for (const imgId of msg.generatedImageIds) {
+              const rec = await getMediaItem(imgId);
+              if (rec && rec.dataUrl) imgs.push(rec.dataUrl);
+            }
+            if (imgs.length > 0) msg.generatedImages = imgs;
+          }
+        }
+      }
+      renderMessages(false);
+    }
 
     function loadSettings() {
       try {
@@ -925,13 +1058,12 @@
     }
 
     function buildLightweightChatsForStorage() {
-      // 最大15件のチャット、各メッセージは直近30件までに絞り込んで容量超過を完全防止
-      const recentChats = chats.slice(0, 15);
+      const recentChats = chats.slice(0, 30);
       return recentChats.map(c => ({
         id: c.id,
         title: c.title,
         updatedAt: c.updatedAt,
-        messages: (c.messages || []).slice(-30).map(m => {
+        messages: (c.messages || []).slice(-60).map(m => {
           const cleanMsg = {
             id: m.id,
             role: m.role,
@@ -942,33 +1074,31 @@
             cleanMsg.attachments = m.attachments.map(att => ({
               name: att.name,
               type: att.type,
-              // 添付画像データは大きいため、履歴保存時はサムネイル程度に軽量化または除外
-              dataUrl: att.dataUrl && att.dataUrl.length < 80000 ? att.dataUrl : '',
-              base64Data: att.base64Data && att.base64Data.length < 80000 ? att.base64Data : ''
+              mediaId: att.mediaId || ''
             }));
           }
-          if (m.generatedImages && m.generatedImages.length > 0) {
-            cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 100000);
+          if (m.generatedImageIds && m.generatedImageIds.length > 0) {
+            cleanMsg.generatedImageIds = m.generatedImageIds;
           }
           return cleanMsg;
         })
       }));
     }
 
-    function saveChats() {
+    function saveChats(prevMediaIds = null) {
       try {
         const lightData = buildLightweightChatsForStorage();
         localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(lightData));
         if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
+        if (prevMediaIds) {
+          const nextIds = collectMediaIdsFromChats(lightData);
+          const removed = Array.from(prevMediaIds).filter(id => !nextIds.has(id));
+          deleteMediaItems(removed).catch(() => {});
+        }
       } catch (e) {
-        console.warn('Storage limit reached, aggressively trimming chats:', e);
+        console.warn('Storage limit reached, trimming chats:', e);
         try {
-          // さらに容量を大幅に削減（直近3件のみ、画像データなし）
-          chats = chats.slice(0, 3);
-          chats.forEach(c => {
-            if (c.messages && c.messages.length > 10) c.messages = c.messages.slice(-10);
-            c.messages.forEach(m => { delete m.attachments; delete m.generatedImages; });
-          });
+          chats = chats.slice(0, 10);
           localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(buildLightweightChatsForStorage()));
           if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
         } catch (err2) {
@@ -1043,9 +1173,10 @@
         deleteBtn.onclick = (e) => {
           e.stopPropagation();
           if (!confirm(`トーク「${chat.title}」を削除しますか？`)) return;
+          const prevIds = collectMediaIdsFromChats(chats);
           chats = chats.filter(c => c.id !== chat.id);
           if (activeChatId === chat.id) activeChatId = chats[0] ? chats[0].id : null;
-          saveChats();
+          saveChats(prevIds);
           if (!activeChatId) createChat(true);
           else { renderSidebar(); renderMessages(); }
         };
@@ -1081,8 +1212,16 @@
 
     function renderMarkdownWithEnhancements(text) {
       const rawHtml = marked.parse(text || '', { breaks: true });
+      const safeHtml = window.DOMPurify
+        ? DOMPurify.sanitize(rawHtml, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'input', 'textarea', 'button'],
+            FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus']
+          })
+        : rawHtml;
+
       const temp = document.createElement('div');
-      temp.innerHTML = rawHtml;
+      temp.innerHTML = safeHtml;
 
       temp.querySelectorAll('pre').forEach(pre => {
         const codeEl = pre.querySelector('code');
@@ -1220,10 +1359,11 @@
             saveBtn.onclick = () => {
               const updatedText = textarea.value.trim();
               if (!updatedText && (!msg.attachments || msg.attachments.length === 0)) return;
+              const prevIds = collectMediaIdsFromChats(chats);
               msg.text = updatedText;
               chat.messages = chat.messages.slice(0, index + 1);
               editingMessageId = null;
-              saveChats();
+              saveChats(prevIds);
               renderMessages(true);
               generateAssistantResponse(chat, msg);
             };
@@ -1286,12 +1426,13 @@
             delBtn.onclick = () => {
               if (isGenerating) return;
               if (!confirm('このメッセージを削除しますか？')) return;
+              const prevIds = collectMediaIdsFromChats(chats);
               let deleteCount = 1;
               while (chat.messages[index + deleteCount] && chat.messages[index + deleteCount].role === 'assistant') {
                 deleteCount++;
               }
               chat.messages.splice(index, deleteCount);
-              saveChats();
+              saveChats(prevIds);
               renderMessages(false);
             };
 
@@ -1336,9 +1477,10 @@
             regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
             regenBtn.onclick = () => {
               if (isGenerating) return;
+              const prevIds = collectMediaIdsFromChats(chats);
               const prevUserMsg = chat.messages[index - 1];
               chat.messages.splice(index, 1);
-              saveChats();
+              saveChats(prevIds);
               renderMessages(true);
               if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
             };
@@ -1384,9 +1526,10 @@
               retryBtn.style.color = '#fff';
               retryBtn.innerHTML = '再試行';
               retryBtn.onclick = () => {
+                const prevIds = collectMediaIdsFromChats(chats);
                 const prevUserMsg = chat.messages[index - 1];
                 chat.messages.splice(index, 1);
-                saveChats();
+                saveChats(prevIds);
                 renderMessages(true);
                 if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
               };
@@ -1454,6 +1597,8 @@
         isImageGenRequest: isImageGenMode
       };
 
+      await persistMessageMedia(chat, userMsg);
+
       chat.messages.push(userMsg);
       chat.updatedAt = Date.now();
 
@@ -1471,7 +1616,7 @@
     async function runImageGeneration(apiKey, promptText, assistantMsg, signal) {
       const imgModel = (settings.imageModel || DEFAULT_SETTINGS.imageModel).trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1512,6 +1657,7 @@
         role: 'assistant',
         text: '',
         generatedImages: [],
+        generatedImageIds: [],
         isStreaming: true,
         hasError: false
       };
@@ -1625,6 +1771,7 @@
         }
       } finally {
         assistantMsg.isStreaming = false;
+        await persistMessageMedia(chat, assistantMsg).catch(() => {});
         setGeneratingState(false);
         abortController = null;
         saveChats();
@@ -1731,7 +1878,18 @@
     shareChatBtn.onclick = () => {
       const chat = getActiveChat();
       try {
-        const jsonStr = JSON.stringify(chat);
+        const exportChat = {
+          id: chat.id,
+          title: chat.title,
+          updatedAt: chat.updatedAt,
+          messages: (chat.messages || []).map(m => ({
+            id: m.id,
+            role: m.role,
+            text: m.text || '',
+            hasError: m.hasError || false
+          }))
+        };
+        const jsonStr = JSON.stringify(exportChat);
         const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
         shareCodeOutput.value = encoded;
       } catch (err) {
@@ -1807,7 +1965,7 @@
       const currentKey = settings.apiKey || '';
       apiKeyInput.value = currentKey;
       renderApiKeyHistoryDropdown(currentKey);
-      
+
       const matchingOpt = Array.from(modelSelect.options).some(opt => opt.value === settings.model);
       if (matchingOpt && settings.model !== 'custom') {
         modelSelect.value = settings.model;
@@ -1852,12 +2010,13 @@
       closeSettings();
     };
 
-    clearAllChatsBtn.onclick = () => {
+    clearAllChatsBtn.onclick = async () => {
       if (!confirm('全トーク履歴を削除しますか？')) return;
       chats = [];
       activeChatId = null;
       localStorage.removeItem(STORAGE_KEYS.CHATS);
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+      await clearAllMediaItems().catch(() => {});
       createChat(true);
       closeSettings();
     };
@@ -1865,7 +2024,7 @@
     if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
     applyThemeAndBadge();
     if (chats.length === 0) createChat(true);
-    else { renderSidebar(); renderMessages(true); }
+    else { renderSidebar(); renderMessages(true); hydrateChatsMedia().catch(() => {}); }
   </script>
 </body>
 </html>
