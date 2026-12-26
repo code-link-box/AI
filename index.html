@@ -226,7 +226,7 @@
       flex-shrink: 0;
     }
 
-    .top-left { display: flex; align-items: center; gap: 10px; }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .icon-btn {
       width: 38px;
@@ -240,6 +240,7 @@
       justify-content: center;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
@@ -251,6 +252,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .model-badge {
@@ -260,7 +262,20 @@
       border-radius: 999px;
       background-color: var(--accent-soft);
       color: var(--accent);
+      white-space: nowrap;
     }
+
+    .save-status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      display: none;
+      white-space: nowrap;
+    }
+    .save-status-pill.visible { display: inline-flex; }
 
     /* Messages Container */
     .chat-scroll-area {
@@ -354,9 +369,7 @@
     .btn-sm.primary:hover { background-color: var(--accent-hover); }
 
     /* Assistant Message */
-    .assistant-content-wrap {
-      width: 100%;
-    }
+    .assistant-content-wrap { width: 100%; }
 
     .assistant-header {
       display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--accent);
@@ -381,12 +394,8 @@
       background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em;
     }
-    .assistant-body table {
-      width: 100%; border-collapse: collapse; margin: 12px 0;
-    }
-    .assistant-body th, .assistant-body td {
-      border: 1px solid var(--border-color); padding: 8px 12px; text-align: left;
-    }
+    .assistant-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .assistant-body th, .assistant-body td { border: 1px solid var(--border-color); padding: 8px 12px; text-align: left; }
     .assistant-body th { background-color: var(--bg-surface); }
 
     /* Generated Image Card */
@@ -425,44 +434,17 @@
       border-radius: 0 0 var(--radius-md) var(--radius-md);
     }
 
-    /* Message Footer Action Bars (Underneath messages) */
+    /* Message Footer Action Bars */
     .msg-footer-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 6px;
-      opacity: 0;
-      transition: opacity 0.15s ease;
+      display: flex; align-items: center; gap: 4px; margin-top: 6px; opacity: 0; transition: opacity 0.15s ease;
     }
-
     .message-row:hover .msg-footer-actions { opacity: 1; }
     @media (hover: none) { .msg-footer-actions { opacity: 1; } }
 
     .message-row.user .msg-footer-actions { justify-content: flex-end; }
     .message-row.assistant .msg-footer-actions { justify-content: flex-start; }
 
-    .icon-btn-sm {
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-    .icon-btn-sm:hover { background-color: rgba(109, 40, 217, 0.12); color: var(--accent); }
-    .icon-btn-sm.delete:hover { background-color: var(--danger-soft); color: var(--danger); }
-
-    .assistant-error-footer {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .assistant-error-footer { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 
     .msg-pill-btn {
       display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
@@ -568,39 +550,15 @@
     .form-control:focus { border-color: var(--accent); }
     .form-hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
-    .api-history-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 2px;
-    }
-    .api-history-row select {
-      flex: 1;
-      min-width: 0;
-    }
+    .api-history-row { display: flex; gap: 6px; align-items: center; margin-bottom: 2px; }
+    .api-history-row select { flex: 1; min-width: 0; }
     .btn-icon-outline {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
+      width: 38px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);
+      background-color: var(--bg-surface); color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: all 0.15s ease;
     }
-    .btn-icon-outline:hover:not(:disabled) {
-      background-color: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-    .btn-icon-outline:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .btn-icon-outline:hover:not(:disabled) { background-color: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .btn-icon-outline:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .modal-footer {
       padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -615,6 +573,7 @@
       .user-content-wrap { max-width: 92%; }
       .img-gen-toggle-btn span { display: none; }
       .img-gen-toggle-btn { padding: 0 9px; }
+      .model-badge { display: none; }
     }
   </style>
 </head>
@@ -644,6 +603,7 @@
           <div class="brand-title">
             <span>Gemini Chat</span>
             <span id="activeModelBadge" class="model-badge">gemini-3.5-flash</span>
+            <span id="saveStatusPill" class="save-status-pill" title="ブラウザ保存に失敗したためメモリ上のみ保持中">未保存あり</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
@@ -798,6 +758,13 @@
       SETTINGS: 'gemini_ui_settings_v37'
     };
 
+    const IDB_CONFIG = {
+      DB_NAME: 'gemini_ui_db_v1',
+      STORE_NAME: 'chats',
+      META_STORE: 'meta',
+      VERSION: 1
+    };
+
     const DEFAULT_SETTINGS = {
       apiKey: '',
       savedApiKeys: [],
@@ -810,13 +777,17 @@
     };
 
     let settings = loadSettings();
-    let chats = loadChats();
-    let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || (chats[0] && chats[0].id);
+    let chats = [];
+    let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || null;
     let pendingFiles = [];
     let isGenerating = false;
     let isImageGenMode = false;
     let abortController = null;
     let editingMessageId = null;
+
+    let idbPromise = null;
+    let saveQueue = Promise.resolve();
+    let lastStreamSaveAt = 0;
 
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -835,6 +806,7 @@
     const imageGenToggleBtn = document.getElementById('imageGenToggleBtn');
     const pendingAttachmentsEl = document.getElementById('pendingAttachments');
     const activeModelBadge = document.getElementById('activeModelBadge');
+    const saveStatusPill = document.getElementById('saveStatusPill');
 
     const shareChatBtn = document.getElementById('shareChatBtn');
     const shareModal = document.getElementById('shareModal');
@@ -860,6 +832,237 @@
     const contextLimitSelect = document.getElementById('contextLimitSelect');
     const systemPromptInput = document.getElementById('systemPromptInput');
     const themeSelect = document.getElementById('themeSelect');
+
+    function setSaveWarning(failed) {
+      saveStatusPill.classList.toggle('visible', Boolean(failed));
+    }
+
+    function openIDB() {
+      if (idbPromise) return idbPromise;
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+
+      idbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_CONFIG.DB_NAME, IDB_CONFIG.VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+              db.createObjectStore(IDB_CONFIG.STORE_NAME, { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains(IDB_CONFIG.META_STORE)) {
+              db.createObjectStore(IDB_CONFIG.META_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return idbPromise;
+    }
+
+    function idbGetAllChats(db) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
+        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbGetActiveId(db) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_CONFIG.META_STORE, 'readonly');
+          const store = tx.objectStore(IDB_CONFIG.META_STORE);
+          const req = store.get('activeChatId');
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function sanitizeChatForPersist(chat, { maxMsgs, includeImages }) {
+      return {
+        id: chat.id,
+        title: chat.title || '新しいチャット',
+        updatedAt: chat.updatedAt || Date.now(),
+        messages: (chat.messages || []).slice(-maxMsgs).map(m => {
+          const clean = {
+            id: m.id,
+            role: m.role,
+            text: m.text || '',
+            hasError: Boolean(m.hasError)
+          };
+          if (includeImages && Array.isArray(m.attachments) && m.attachments.length > 0) {
+            clean.attachments = m.attachments.map(att => ({
+              name: att.name,
+              type: att.type,
+              dataUrl: att.dataUrl || '',
+              base64Data: att.base64Data || ''
+            }));
+          }
+          if (includeImages && Array.isArray(m.generatedImages) && m.generatedImages.length > 0) {
+            clean.generatedImages = [...m.generatedImages];
+          }
+          return clean;
+        })
+      };
+    }
+
+    async function syncChatsToIDB(snapshotChats, currentActiveId) {
+      const db = await openIDB();
+      if (!db) throw new Error('IndexedDB unavailable');
+
+      const tiers = [
+        { maxMsgs: 120, includeImages: true },
+        { maxMsgs: 60, includeImages: false },
+        { maxMsgs: 25, includeImages: false }
+      ];
+
+      let lastErr = null;
+      for (const tier of tiers) {
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction([IDB_CONFIG.STORE_NAME, IDB_CONFIG.META_STORE], 'readwrite');
+            const chatStore = tx.objectStore(IDB_CONFIG.STORE_NAME);
+            const metaStore = tx.objectStore(IDB_CONFIG.META_STORE);
+
+            chatStore.clear();
+            snapshotChats.forEach(c => chatStore.put(sanitizeChatForPersist(c, tier)));
+            if (currentActiveId) metaStore.put({ key: 'activeChatId', value: currentActiveId });
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('IDB transaction error'));
+            tx.onabort = () => reject(tx.error || new Error('IDB transaction aborted'));
+          });
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('IDB save failed');
+    }
+
+    function saveChatsToLocalStorageFallback(snapshotChats, currentActiveId) {
+      const tiers = [
+        { maxChats: 15, maxMsgs: 30, includeImages: true },
+        { maxChats: 10, maxMsgs: 20, includeImages: false },
+        { maxChats: 5,  maxMsgs: 10, includeImages: false }
+      ];
+
+      for (const tier of tiers) {
+        try {
+          const light = snapshotChats.slice(0, tier.maxChats).map(c => {
+            const s = sanitizeChatForPersist(c, tier);
+            if (tier.includeImages && s.messages) {
+              s.messages.forEach(m => {
+                if (m.attachments) {
+                  m.attachments = m.attachments.map(att => ({
+                    name: att.name,
+                    type: att.type,
+                    dataUrl: att.dataUrl && att.dataUrl.length < 40000 ? att.dataUrl : '',
+                    base64Data: att.base64Data && att.base64Data.length < 40000 ? att.base64Data : ''
+                  }));
+                }
+                if (m.generatedImages) {
+                  m.generatedImages = m.generatedImages.filter(u => u && u.length < 60000);
+                }
+              });
+            }
+            return s;
+          });
+          localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(light));
+          if (currentActiveId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, currentActiveId);
+          return true;
+        } catch {}
+      }
+      return false;
+    }
+
+    function saveChats() {
+      const snapshot = chats.map(c => ({
+        ...c,
+        messages: (c.messages || []).map(m => ({ ...m }))
+      }));
+      const currentActiveId = activeChatId;
+
+      saveQueue = saveQueue.then(async () => {
+        try {
+          await syncChatsToIDB(snapshot, currentActiveId);
+          if (currentActiveId) {
+            try { localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, currentActiveId); } catch {}
+          }
+          setSaveWarning(false);
+        } catch (idbErr) {
+          const lsOk = saveChatsToLocalStorageFallback(snapshot, currentActiveId);
+          if (!lsOk) {
+            console.warn('Both IndexedDB and localStorage failed; kept in memory only:', idbErr);
+            setSaveWarning(true);
+          } else {
+            setSaveWarning(false);
+          }
+        }
+      });
+      return saveQueue;
+    }
+
+    async function clearAllChatsStorage() {
+      saveQueue = saveQueue.then(async () => {
+        try { localStorage.removeItem(STORAGE_KEYS.CHATS); } catch {}
+        try { localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID); } catch {}
+        const db = await openIDB();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction([IDB_CONFIG.STORE_NAME, IDB_CONFIG.META_STORE], 'readwrite');
+          tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
+          tx.objectStore(IDB_CONFIG.META_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      });
+      return saveQueue;
+    }
+
+    function readLegacyLocalStorageChats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CHATS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadInitialChats() {
+      const legacyChats = readLegacyLocalStorageChats();
+      const db = await openIDB();
+
+      if (db) {
+        try {
+          const idbChats = await idbGetAllChats(db);
+          if (idbChats.length > 0) {
+            idbChats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            const idbActive = await idbGetActiveId(db);
+            if (!activeChatId && idbActive) activeChatId = idbActive;
+            return idbChats;
+          }
+          if (legacyChats.length > 0) {
+            legacyChats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            await syncChatsToIDB(legacyChats, activeChatId || legacyChats[0].id);
+            try { localStorage.removeItem(STORAGE_KEYS.CHATS); } catch {}
+            return legacyChats;
+          }
+        } catch (err) {
+          console.warn('IDB read failed, falling back to localStorage:', err);
+        }
+      }
+      return legacyChats;
+    }
 
     function loadSettings() {
       try {
@@ -912,69 +1115,6 @@
 
       apiKeyHistorySelect.value = keys.includes(selectedKey) ? selectedKey : '';
       deleteApiKeyBtn.disabled = !apiKeyHistorySelect.value;
-    }
-
-    function loadChats() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CHATS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function buildLightweightChatsForStorage() {
-      // 最大15件のチャット、各メッセージは直近30件までに絞り込んで容量超過を完全防止
-      const recentChats = chats.slice(0, 15);
-      return recentChats.map(c => ({
-        id: c.id,
-        title: c.title,
-        updatedAt: c.updatedAt,
-        messages: (c.messages || []).slice(-30).map(m => {
-          const cleanMsg = {
-            id: m.id,
-            role: m.role,
-            text: m.text || '',
-            hasError: m.hasError || false
-          };
-          if (m.attachments && m.attachments.length > 0) {
-            cleanMsg.attachments = m.attachments.map(att => ({
-              name: att.name,
-              type: att.type,
-              // 添付画像データは大きいため、履歴保存時はサムネイル程度に軽量化または除外
-              dataUrl: att.dataUrl && att.dataUrl.length < 80000 ? att.dataUrl : '',
-              base64Data: att.base64Data && att.base64Data.length < 80000 ? att.base64Data : ''
-            }));
-          }
-          if (m.generatedImages && m.generatedImages.length > 0) {
-            cleanMsg.generatedImages = m.generatedImages.filter(url => url && url.length < 100000);
-          }
-          return cleanMsg;
-        })
-      }));
-    }
-
-    function saveChats() {
-      try {
-        const lightData = buildLightweightChatsForStorage();
-        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(lightData));
-        if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
-      } catch (e) {
-        console.warn('Storage limit reached, aggressively trimming chats:', e);
-        try {
-          // さらに容量を大幅に削減（直近3件のみ、画像データなし）
-          chats = chats.slice(0, 3);
-          chats.forEach(c => {
-            if (c.messages && c.messages.length > 10) c.messages = c.messages.slice(-10);
-            c.messages.forEach(m => { delete m.attachments; delete m.generatedImages; });
-          });
-          localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(buildLightweightChatsForStorage()));
-          if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
-        } catch (err2) {
-          alert('ブラウザのストレージ容量が上限に達しています。「設定 > 全トーク削除」を実行してデータを整理してください。');
-        }
-      }
     }
 
     function getEffectiveModel() {
@@ -1030,6 +1170,7 @@
           const nextName = prompt('トーク名を入力:', chat.title);
           if (nextName !== null && nextName.trim()) {
             chat.title = nextName.trim();
+            chat.updatedAt = Date.now();
             saveChats();
             renderSidebar();
           }
@@ -1167,13 +1308,20 @@
       }
     }
 
-    function updateStreamingAssistantDom(msg, autoScroll = true) {
+    function updateStreamingAssistantDom(chat, msg, autoScroll = true) {
       const row = document.getElementById('msg_' + msg.id);
       if (!row) { renderMessages(autoScroll); return; }
       const bodyEl = row.querySelector('.assistant-body');
       if (bodyEl) populateAssistantBody(bodyEl, msg);
       if (autoScroll) scrollToChatBottom();
       updateScrollBottomButton();
+
+      const now = Date.now();
+      if (now - lastStreamSaveAt > 2500) {
+        lastStreamSaveAt = now;
+        chat.updatedAt = now;
+        saveChats();
+      }
     }
 
     function renderMessages(scrollToBottom = true) {
@@ -1222,6 +1370,7 @@
               if (!updatedText && (!msg.attachments || msg.attachments.length === 0)) return;
               msg.text = updatedText;
               chat.messages = chat.messages.slice(0, index + 1);
+              chat.updatedAt = Date.now();
               editingMessageId = null;
               saveChats();
               renderMessages(true);
@@ -1291,6 +1440,7 @@
                 deleteCount++;
               }
               chat.messages.splice(index, deleteCount);
+              chat.updatedAt = Date.now();
               saveChats();
               renderMessages(false);
             };
@@ -1338,6 +1488,7 @@
               if (isGenerating) return;
               const prevUserMsg = chat.messages[index - 1];
               chat.messages.splice(index, 1);
+              chat.updatedAt = Date.now();
               saveChats();
               renderMessages(true);
               if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
@@ -1471,7 +1622,7 @@
     async function runImageGeneration(apiKey, promptText, assistantMsg, signal) {
       const imgModel = (settings.imageModel || DEFAULT_SETTINGS.imageModel).trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1520,6 +1671,7 @@
 
       setGeneratingState(true);
       abortController = new AbortController();
+      lastStreamSaveAt = Date.now();
 
       const useImageGen = triggerUserMsg ? Boolean(triggerUserMsg.isImageGenRequest) : isImageGenMode;
 
@@ -1535,7 +1687,7 @@
             for (let i = 0; i < demoText.length; i += 5) {
               if (abortController.signal.aborted) break;
               assistantMsg.text += demoText.slice(i, i + 5);
-              updateStreamingAssistantDom(assistantMsg, true);
+              updateStreamingAssistantDom(chat, assistantMsg, true);
               await new Promise(r => setTimeout(r, 20));
             }
           }
@@ -1605,7 +1757,7 @@
                 respParts.forEach(p => {
                   if (p.text) { assistantMsg.text += p.text; updated = true; }
                 });
-                if (updated) updateStreamingAssistantDom(assistantMsg, true);
+                if (updated) updateStreamingAssistantDom(chat, assistantMsg, true);
               } catch {}
             }
           }
@@ -1625,9 +1777,10 @@
         }
       } finally {
         assistantMsg.isStreaming = false;
+        chat.updatedAt = Date.now();
         setGeneratingState(false);
         abortController = null;
-        saveChats();
+        await saveChats();
         renderMessages(true);
       }
     }
@@ -1727,7 +1880,7 @@
       renderPendingAttachments();
     };
 
-    // 共有コードモーダル関連
+    // Share Code Modal
     shareChatBtn.onclick = () => {
       const chat = getActiveChat();
       try {
@@ -1765,6 +1918,7 @@
           throw new Error('無効なフォーマットです。');
         }
         importedChat.id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        importedChat.updatedAt = Date.now();
         chats.unshift(importedChat);
         activeChatId = importedChat.id;
         saveChats();
@@ -1772,7 +1926,7 @@
         renderMessages(true);
         alert(`トーク「${importedChat.title}」を正常にインポートしました！`);
         closeShareModal();
-      } catch (err) {
+      } catch {
         alert('共有コードの読み込みに失敗しました。正しいコードか確認してください。');
       }
     };
@@ -1807,7 +1961,7 @@
       const currentKey = settings.apiKey || '';
       apiKeyInput.value = currentKey;
       renderApiKeyHistoryDropdown(currentKey);
-      
+
       const matchingOpt = Array.from(modelSelect.options).some(opt => opt.value === settings.model);
       if (matchingOpt && settings.model !== 'custom') {
         modelSelect.value = settings.model;
@@ -1852,20 +2006,29 @@
       closeSettings();
     };
 
-    clearAllChatsBtn.onclick = () => {
+    clearAllChatsBtn.onclick = async () => {
       if (!confirm('全トーク履歴を削除しますか？')) return;
       chats = [];
       activeChatId = null;
-      localStorage.removeItem(STORAGE_KEYS.CHATS);
-      localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+      await clearAllChatsStorage();
       createChat(true);
       closeSettings();
     };
 
-    if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
-    applyThemeAndBadge();
-    if (chats.length === 0) createChat(true);
-    else { renderSidebar(); renderMessages(true); }
+    window.addEventListener('pagehide', () => {
+      if (chats.length > 0) {
+        saveChatsToLocalStorageFallback(chats, activeChatId);
+      }
+    });
+
+    (async function initApp() {
+      if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
+      applyThemeAndBadge();
+      chats = await loadInitialChats();
+      if (!activeChatId && chats[0]) activeChatId = chats[0].id;
+      if (chats.length === 0) createChat(true);
+      else { renderSidebar(); renderMessages(true); }
+    })();
   </script>
 </body>
 </html>
