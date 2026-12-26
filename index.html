@@ -5,18 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Style AI Chat Pro</title>
-  <script
-    src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
-    integrity="sha384-948ahk4ZmxYUAItApvH8r+ZH5wS6c6/6+2R+2m4m+m+2m4m+m+2m4m+m+2m4m+m+"
-    crossorigin="anonymous"
-    onerror="window.__cdnFailed = true;"
-  ></script>
-  <script
-    src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"
-    integrity="sha384-eEu5TVb3R/u19lF2l/4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4"
-    crossorigin="anonymous"
-    onerror="window.__cdnFailed = true;"
-  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
   <style>
     :root {
       --bg-main: #ffffff;
@@ -169,7 +159,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 8px 6px 10px;
+      padding: 4px 6px 4px 4px;
       border-radius: var(--radius-md);
       color: var(--text-secondary);
       font-size: 14px;
@@ -181,21 +171,20 @@
     .chat-item:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
     .chat-item.active { background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    .chat-item-select-btn {
+    .chat-item-select {
       flex: 1;
       min-width: 0;
-      border: none;
       background: transparent;
+      border: none;
       color: inherit;
       font: inherit;
       text-align: left;
-      padding: 4px 2px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.35;
-      border-radius: 6px;
     }
 
     .chat-item-actions {
@@ -353,8 +342,11 @@
     .attachment-file-badge {
       display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 12px; color: var(--text-primary);
     }
+    .attachment-text-snippet {
+      padding: 0 10px 8px; font-size: 11px; color: var(--text-secondary);
+      max-height: 64px; overflow: hidden; white-space: pre-wrap;
+    }
 
-    /* Inline Edit Box */
     .edit-box {
       width: 100%; max-width: 620px; background-color: var(--bg-surface);
       border: 1.5px solid var(--accent); border-radius: var(--radius-md); padding: 10px;
@@ -376,7 +368,6 @@
     .btn-sm.primary:hover { background-color: var(--accent-hover); }
     .btn-sm.danger { background-color: var(--danger); color: #ffffff; border-color: var(--danger); }
 
-    /* Assistant Message */
     .assistant-content-wrap { width: 100%; }
 
     .assistant-header {
@@ -406,7 +397,11 @@
     .assistant-body th, .assistant-body td { border: 1px solid var(--border-color); padding: 8px 12px; text-align: left; }
     .assistant-body th { background-color: var(--bg-surface); }
 
-    /* Generated Image Card */
+    .status-banner {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-sm);
+      background-color: var(--danger-soft); color: var(--danger); font-size: 13px; font-weight: 600; margin-bottom: 8px;
+    }
+
     .generated-image-card {
       margin: 12px 0; display: inline-flex; flex-direction: column; gap: 8px;
       background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; max-width: 100%;
@@ -414,7 +409,6 @@
     .generated-image-card img { max-width: 100%; max-height: 440px; border-radius: var(--radius-sm); display: block; object-fit: contain; }
     .generated-image-actions { display: flex; justify-content: flex-end; }
 
-    /* Code Block */
     .code-block-wrapper {
       position: relative; margin: 14px 0; border-radius: var(--radius-md); background-color: var(--code-bg); border: 1px solid var(--border-color);
     }
@@ -442,7 +436,6 @@
       border-radius: 0 0 var(--radius-md) var(--radius-md);
     }
 
-    /* Message Footer Action Bars */
     .msg-footer-actions {
       display: flex; align-items: center; gap: 4px; margin-top: 6px; opacity: 0; transition: opacity 0.15s ease;
     }
@@ -462,7 +455,6 @@
     }
     .msg-pill-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); border-color: var(--accent); }
 
-    /* Typing Indicator */
     .typing-dots { display: inline-flex; align-items: center; gap: 5px; padding: 8px 4px; }
     .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background-color: var(--accent); animation: bounce 1.2s infinite ease-in-out; }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -473,7 +465,6 @@
       40% { transform: scale(1); opacity: 1; }
     }
 
-    /* Scroll to Bottom Button */
     .scroll-bottom-btn {
       position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(10px);
       width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-main); color: var(--text-primary);
@@ -482,6 +473,18 @@
     }
     .scroll-bottom-btn.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
     .scroll-bottom-btn:hover { background-color: var(--accent-soft); color: var(--accent); }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 92px; right: 20px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
+      border-radius: var(--radius-md); background-color: var(--code-bg); color: var(--code-text);
+      border: 1px solid var(--border-color); box-shadow: var(--shadow-md); font-size: 13px;
+    }
+    .toast.error { background-color: var(--danger); color: #ffffff; border-color: var(--danger); }
 
     /* Bottom Input Area */
     .input-outer { padding: 8px 16px 16px; background-color: var(--bg-main); flex-shrink: 0; }
@@ -503,7 +506,7 @@
 
     .remove-pending-btn {
       position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none;
-      background-color: rgba(20, 18, 24, 0.75); color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      background-color: rgba(20, 18, 24, 0.78); color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
     .input-row { display: flex; align-items: flex-end; gap: 6px; }
@@ -536,20 +539,9 @@
     .send-stop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-stop-btn.generating { background-color: var(--text-primary); color: var(--bg-main); }
 
-    /* Toast */
-    .toast-container {
-      position: fixed; bottom: 88px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
-    }
-    .toast-item {
-      background-color: var(--bg-modal); color: var(--text-primary); border: 1px solid var(--border-color);
-      border-left: 4px solid var(--accent); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px;
-      box-shadow: var(--shadow-md); max-width: 340px;
-    }
-    .toast-item.error { border-left-color: var(--danger); }
-
-    /* General Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background-color: rgba(15, 12, 22, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      position: fixed; inset: 0; background-color: rgba(15, 12, 22, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -591,7 +583,7 @@
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
     <!-- Left Sidebar -->
-    <aside id="sidebar" class="sidebar" aria-label="トーク履歴">
+    <aside id="sidebar" class="sidebar" aria-label="チャット履歴">
       <div class="sidebar-header">
         <button id="newChatBtn" class="new-chat-btn" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -599,7 +591,7 @@
         </button>
       </div>
       <div class="sidebar-section-label">最近のトーク</div>
-      <div id="chatList" class="chat-list"></div>
+      <div id="chatList" class="chat-list" role="list"></div>
     </aside>
 
     <!-- Main Chat Area -->
@@ -637,7 +629,7 @@
         <div class="input-box-container">
           <div id="pendingAttachments" class="pending-attachments"></div>
           <div class="input-row">
-            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像を追加" aria-label="ファイル・画像を追加" type="button">
+            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像を追加（最大10MB）" aria-label="ファイル・画像を追加" type="button">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
             <input id="fileInput" type="file" multiple hidden />
@@ -673,12 +665,11 @@
       <div class="modal-body">
         <div class="form-group">
           <label for="shareCodeOutput">現在のトークを他端末に移行・共有</label>
-          <div class="form-hint">テキスト履歴のみを書き出します。APIキーや添付メディアは含まれません。</div>
+          <div class="form-hint">テキストメッセージのみをエンコードします（添付・生成画像は含まれません）。</div>
           <textarea id="shareCodeOutput" rows="4" class="form-control" readonly style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
         </div>
         <div class="form-group" style="border-top:1px solid var(--border-color); padding-top:14px;">
           <label for="importShareCodeInput">共有コードからトークを追加・インポート</label>
-          <div class="form-hint">他端末で発行した共有コードを貼り付けてください（最大 512KB 相当）。</div>
           <textarea id="importShareCodeInput" rows="3" class="form-control" placeholder="ここに共有コードを貼り付け..." style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
         </div>
       </div>
@@ -702,7 +693,7 @@
         <div class="form-group">
           <label for="apiKeyInput">Gemini API キー</label>
           <input id="apiKeyInput" type="password" class="form-control" placeholder="APIキーを入力 (AIzaSy...)" autocomplete="off" />
-          <div class="form-hint">XSSによる漏洩を防ぐため、APIキーの履歴保存は行いません。共有端末では利用後に空にしてください。</div>
+          <div class="form-hint">XSSによる履歴漏洩を防ぐため、過去キーの履歴保存は行いません。</div>
         </div>
 
         <div class="form-group">
@@ -713,7 +704,7 @@
 
         <div class="form-group">
           <label for="imageModelInput">画像生成用モデル</label>
-          <input id="imageModelInput" type="text" class="form-control" placeholder="gemini-3.1-flash-image" />
+          <input id="imageModelInput" type="text" class="form-control" />
         </div>
 
         <div class="form-group">
@@ -727,7 +718,7 @@
         </div>
 
         <div class="form-group">
-          <label for="systemPromptInput">システム指示（キャラクター設定など）</label>
+          <label for="systemPromptInput">システム指示</label>
           <textarea id="systemPromptInput" rows="2" class="form-control" placeholder="例: 親しみやすく簡潔に日本語で答えてください。"></textarea>
         </div>
 
@@ -749,9 +740,9 @@
     </div>
   </div>
 
-  <!-- Action / Confirm / Rename Modal -->
+  <!-- Action Modal (Rename / Confirm) -->
   <div id="actionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
-    <div class="modal-card" style="max-width: 400px;">
+    <div class="modal-card" style="max-width:400px;">
       <div class="modal-header">
         <h2 id="actionModalTitle">確認</h2>
         <button id="closeActionModalBtn" class="icon-btn" aria-label="閉じる" type="button">
@@ -759,12 +750,12 @@
         </button>
       </div>
       <div class="modal-body">
-        <p id="actionModalMessage" style="font-size:14px; line-height:1.6; color:var(--text-secondary);"></p>
-        <input id="actionModalInput" type="text" class="form-control" style="display:none;" />
+        <p id="actionModalMessage" style="font-size:14px; color:var(--text-secondary); line-height:1.55;"></p>
+        <input id="actionModalInput" type="text" class="form-control" style="display:none;" maxlength="80" />
       </div>
       <div class="modal-footer" style="justify-content:flex-end;">
-        <button id="actionModalCancelBtn" class="btn-sm" type="button">キャンセル</button>
-        <button id="actionModalConfirmBtn" class="btn-sm primary" type="button">実行</button>
+        <button id="cancelActionModalBtn" class="btn-sm" type="button">キャンセル</button>
+        <button id="confirmActionModalBtn" class="btn-sm primary" type="button">確定</button>
       </div>
     </div>
   </div>
@@ -773,15 +764,14 @@
     const APP_CONFIG = {
       STORAGE_VERSION: 'v38',
       MAX_FILE_BYTES: 10 * 1024 * 1024,
-      MAX_TEXT_EXTRACT_CHARS: 20000,
-      MAX_SHARE_CODE_CHARS: 700000,
+      MAX_TEXT_EXTRACT_CHARS: 12000,
+      MAX_SHARE_MESSAGES: 200,
       MODELS: [
         { value: 'gemini-3.5-flash', label: 'gemini-3.5-flash（推奨・高速）' },
         { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（軽量・低遅延）' },
         { value: 'gemini-3.5-pro', label: 'gemini-3.5-pro' },
         { value: 'custom', label: 'カスタムモデル名...' }
       ],
-      DEFAULT_TEXT_MODEL: 'gemini-3.5-flash',
       DEFAULT_IMAGE_MODEL: 'gemini-3.1-flash-image'
     };
 
@@ -798,12 +788,25 @@
 
     const DEFAULT_SETTINGS = {
       apiKey: '',
-      model: APP_CONFIG.DEFAULT_TEXT_MODEL,
+      model: 'gemini-3.5-flash',
       customModel: '',
       imageModel: APP_CONFIG.DEFAULT_IMAGE_MODEL,
       contextLimit: '20',
       systemPrompt: '',
       theme: 'light'
+    };
+
+    const SVG_ICONS = {
+      copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+      check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+      up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>',
+      regen: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+      file: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>',
+      download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+      alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+      close: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
     };
 
     let settings = loadSettings();
@@ -815,137 +818,126 @@
     let abortController = null;
     let editingMessageId = null;
     let idbPromise = null;
-    let streamSaveTimer = null;
-    let activeModalTrigger = null;
+    let lastFocusedBeforeModal = null;
 
-    const sidebar = document.getElementById('sidebar');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
-    const newChatBtn = document.getElementById('newChatBtn');
-    const chatListEl = document.getElementById('chatList');
-    const chatScrollArea = document.getElementById('chatScrollArea');
-    const chatContainer = document.getElementById('chatContainer');
-    const scrollBottomBtn = document.getElementById('scrollBottomBtn');
-    const promptInput = document.getElementById('promptInput');
-    const sendStopBtn = document.getElementById('sendStopBtn');
-    const sendIcon = document.getElementById('sendIcon');
-    const stopIcon = document.getElementById('stopIcon');
-    const attachPlusBtn = document.getElementById('attachPlusBtn');
-    const fileInput = document.getElementById('fileInput');
-    const imageGenToggleBtn = document.getElementById('imageGenToggleBtn');
-    const pendingAttachmentsEl = document.getElementById('pendingAttachments');
-    const activeModelBadge = document.getElementById('activeModelBadge');
-    const toastContainer = document.getElementById('toastContainer');
-
-    const shareChatBtn = document.getElementById('shareChatBtn');
-    const shareModal = document.getElementById('shareModal');
-    const closeShareModalBtn = document.getElementById('closeShareModalBtn');
-    const shareCodeOutput = document.getElementById('shareCodeOutput');
-    const importShareCodeInput = document.getElementById('importShareCodeInput');
-    const copyShareCodeBtn = document.getElementById('copyShareCodeBtn');
-    const applyShareCodeBtn = document.getElementById('applyShareCodeBtn');
-
-    const settingsModal = document.getElementById('settingsModal');
-    const openSettingsBtn = document.getElementById('openSettingsBtn');
-    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-    const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
-    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
-    const clearAllChatsBtn = document.getElementById('clearAllChatsBtn');
-    const apiKeyInput = document.getElementById('apiKeyInput');
-    const modelSelect = document.getElementById('modelSelect');
-    const customModelInput = document.getElementById('customModelInput');
-    const imageModelInput = document.getElementById('imageModelInput');
-    const contextLimitSelect = document.getElementById('contextLimitSelect');
-    const systemPromptInput = document.getElementById('systemPromptInput');
-    const themeSelect = document.getElementById('themeSelect');
-
-    const actionModal = document.getElementById('actionModal');
-    const actionModalTitle = document.getElementById('actionModalTitle');
-    const actionModalMessage = document.getElementById('actionModalMessage');
-    const actionModalInput = document.getElementById('actionModalInput');
-    const actionModalCancelBtn = document.getElementById('actionModalCancelBtn');
-    const actionModalConfirmBtn = document.getElementById('actionModalConfirmBtn');
-    const closeActionModalBtn = document.getElementById('closeActionModalBtn');
+    const el = {
+      sidebar: document.getElementById('sidebar'),
+      sidebarOverlay: document.getElementById('sidebarOverlay'),
+      toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+      newChatBtn: document.getElementById('newChatBtn'),
+      chatList: document.getElementById('chatList'),
+      chatScrollArea: document.getElementById('chatScrollArea'),
+      chatContainer: document.getElementById('chatContainer'),
+      scrollBottomBtn: document.getElementById('scrollBottomBtn'),
+      toastContainer: document.getElementById('toastContainer'),
+      promptInput: document.getElementById('promptInput'),
+      sendStopBtn: document.getElementById('sendStopBtn'),
+      sendIcon: document.getElementById('sendIcon'),
+      stopIcon: document.getElementById('stopIcon'),
+      attachPlusBtn: document.getElementById('attachPlusBtn'),
+      fileInput: document.getElementById('fileInput'),
+      imageGenToggleBtn: document.getElementById('imageGenToggleBtn'),
+      pendingAttachments: document.getElementById('pendingAttachments'),
+      activeModelBadge: document.getElementById('activeModelBadge'),
+      shareChatBtn: document.getElementById('shareChatBtn'),
+      shareModal: document.getElementById('shareModal'),
+      closeShareModalBtn: document.getElementById('closeShareModalBtn'),
+      shareCodeOutput: document.getElementById('shareCodeOutput'),
+      importShareCodeInput: document.getElementById('importShareCodeInput'),
+      copyShareCodeBtn: document.getElementById('copyShareCodeBtn'),
+      applyShareCodeBtn: document.getElementById('applyShareCodeBtn'),
+      settingsModal: document.getElementById('settingsModal'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      clearAllChatsBtn: document.getElementById('clearAllChatsBtn'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      modelSelect: document.getElementById('modelSelect'),
+      customModelInput: document.getElementById('customModelInput'),
+      imageModelInput: document.getElementById('imageModelInput'),
+      contextLimitSelect: document.getElementById('contextLimitSelect'),
+      systemPromptInput: document.getElementById('systemPromptInput'),
+      themeSelect: document.getElementById('themeSelect'),
+      actionModal: document.getElementById('actionModal'),
+      actionModalTitle: document.getElementById('actionModalTitle'),
+      actionModalMessage: document.getElementById('actionModalMessage'),
+      actionModalInput: document.getElementById('actionModalInput'),
+      closeActionModalBtn: document.getElementById('closeActionModalBtn'),
+      cancelActionModalBtn: document.getElementById('cancelActionModalBtn'),
+      confirmActionModalBtn: document.getElementById('confirmActionModalBtn')
+    };
 
     function showToast(message, isError = false) {
-      const item = document.createElement('div');
-      item.className = 'toast-item' + (isError ? ' error' : '');
-      item.textContent = message;
-      toastContainer.appendChild(item);
-      setTimeout(() => item.remove(), 3200);
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (isError ? ' error' : '');
+      toast.innerHTML = (isError ? SVG_ICONS.alert : SVG_ICONS.check) + `<span>${escapeHtml(message)}</span>`;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
     }
 
-    function openActionModal({ title, message, inputValue = null, confirmText = '実行', danger = false }) {
-      return new Promise((resolve) => {
-        activeModalTrigger = document.activeElement;
-        actionModalTitle.textContent = title;
-        actionModalMessage.textContent = message;
-        if (inputValue !== null) {
-          actionModalInput.style.display = 'block';
-          actionModalInput.value = inputValue;
-        } else {
-          actionModalInput.style.display = 'none';
-          actionModalInput.value = '';
-        }
-        actionModalConfirmBtn.textContent = confirmText;
-        actionModalConfirmBtn.className = 'btn-sm ' + (danger ? 'danger' : 'primary');
-        actionModal.classList.add('open');
-
-        const cleanup = (result) => {
-          actionModal.classList.remove('open');
-          actionModalConfirmBtn.onclick = null;
-          actionModalCancelBtn.onclick = null;
-          closeActionModalBtn.onclick = null;
-          if (activeModalTrigger && typeof activeModalTrigger.focus === 'function') {
-            activeModalTrigger.focus();
-          }
-          resolve(result);
-        };
-
-        actionModalConfirmBtn.onclick = () => {
-          cleanup(inputValue !== null ? actionModalInput.value.trim() : true);
-        };
-        actionModalCancelBtn.onclick = () => cleanup(inputValue !== null ? null : false);
-        closeActionModalBtn.onclick = () => cleanup(inputValue !== null ? null : false);
-
-        if (inputValue !== null) {
-          setTimeout(() => actionModalInput.focus(), 10);
-        } else {
-          setTimeout(() => actionModalConfirmBtn.focus(), 10);
-        }
-      });
-    }
-
-    function openModalWithFocus(modalEl, focusTarget) {
-      activeModalTrigger = document.activeElement;
-      modalEl.classList.add('open');
-      if (focusTarget) setTimeout(() => focusTarget.focus(), 10);
-    }
-
-    function closeModalWithFocus(modalEl) {
-      modalEl.classList.remove('open');
-      if (activeModalTrigger && typeof activeModalTrigger.focus === 'function') {
-        activeModalTrigger.focus();
+    async function copyToClipboard(text, successMsg = 'コピーしました') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+        return true;
+      } catch {
+        showToast('クリップボードへのコピーに失敗しました', true);
+        return false;
       }
     }
 
-    function populateModelSelect() {
-      modelSelect.innerHTML = '';
-      APP_CONFIG.MODELS.forEach((m) => {
-        const opt = document.createElement('option');
-        opt.value = m.value;
-        opt.textContent = m.label;
-        modelSelect.appendChild(opt);
+    function openDialog(modalEl) {
+      lastFocusedBeforeModal = document.activeElement;
+      modalEl.classList.add('open');
+      const focusTarget = modalEl.querySelector('input:not([type="hidden"]), textarea, select, button.primary');
+      if (focusTarget) setTimeout(() => focusTarget.focus(), 10);
+    }
+
+    function closeDialog(modalEl) {
+      modalEl.classList.remove('open');
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+        lastFocusedBeforeModal.focus();
+      }
+    }
+
+    function openActionDialog({ title, message = '', inputValue = null, confirmLabel = '確定', danger = false }) {
+      return new Promise((resolve) => {
+        el.actionModalTitle.textContent = title;
+        el.actionModalMessage.textContent = message;
+        const isPrompt = inputValue !== null;
+        el.actionModalInput.style.display = isPrompt ? 'block' : 'none';
+        el.actionModalInput.value = isPrompt ? inputValue : '';
+        el.confirmActionModalBtn.textContent = confirmLabel;
+        el.confirmActionModalBtn.className = 'btn-sm ' + (danger ? 'danger' : 'primary');
+
+        const cleanup = (result) => {
+          el.confirmActionModalBtn.onclick = null;
+          el.cancelActionModalBtn.onclick = null;
+          el.closeActionModalBtn.onclick = null;
+          el.actionModal.onclick = null;
+          el.actionModalInput.onkeydown = null;
+          closeDialog(el.actionModal);
+          resolve(result);
+        };
+
+        el.confirmActionModalBtn.onclick = () => cleanup(isPrompt ? el.actionModalInput.value.trim() : true);
+        el.cancelActionModalBtn.onclick = () => cleanup(isPrompt ? null : false);
+        el.closeActionModalBtn.onclick = () => cleanup(isPrompt ? null : false);
+        el.actionModal.onclick = (e) => { if (e.target === el.actionModal) cleanup(isPrompt ? null : false); };
+        el.actionModalInput.onkeydown = (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); cleanup(el.actionModalInput.value.trim()); }
+        };
+
+        openDialog(el.actionModal);
       });
     }
 
+    // IndexedDB
     function openMediaDb() {
       if (idbPromise) return idbPromise;
       idbPromise = new Promise((resolve) => {
-        if (!('indexedDB' in window)) {
-          resolve(null);
-          return;
-        }
+        if (!('indexedDB' in window)) return resolve(null);
         const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -955,7 +947,7 @@
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => {
-          showToast('メディア保存DBの初期化に失敗しました。', true);
+          showToast('メディアDBを開けませんでした', true);
           resolve(null);
         };
       });
@@ -964,34 +956,23 @@
 
     async function putMediaItem(id, payload) {
       const db = await openMediaDb();
-      if (!db) return false;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-            tx.objectStore(IDB_CONFIG.STORE_NAME).put({ id, ...payload });
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-          return true;
-        } catch (err) {
-          if (attempt === 1) {
-            showToast('メディアの保存に失敗しました。', true);
-            return false;
-          }
-        }
-      }
-      return false;
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE_NAME).put({ id, ...payload });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
     async function getMediaItem(id) {
       const db = await openMediaDb();
       if (!db) return null;
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
         const req = tx.objectStore(IDB_CONFIG.STORE_NAME).get(id);
         req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
+        req.onerror = () => reject(req.error);
       });
     }
 
@@ -999,81 +980,65 @@
       if (!ids || ids.length === 0) return;
       const db = await openMediaDb();
       if (!db) return;
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-          const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
-          ids.forEach((id) => store.delete(id));
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch {
-        showToast('不要メディアの削除に失敗しました。', true);
-      }
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+        ids.forEach(id => store.delete(id));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
     async function clearAllMediaItems() {
       const db = await openMediaDb();
       if (!db) return;
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-          tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch {
-        showToast('メディア履歴の削除に失敗しました。', true);
-      }
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
-    function collectMediaRefCounts(chatList) {
-      const counts = new Map();
-      (chatList || []).forEach((c) => {
-        (c.messages || []).forEach((m) => {
-          (m.attachments || []).forEach((att) => {
-            if (att.mediaId) counts.set(att.mediaId, (counts.get(att.mediaId) || 0) + 1);
-          });
-          (m.generatedImageIds || []).forEach((id) => {
-            counts.set(id, (counts.get(id) || 0) + 1);
-          });
+    function collectMediaIdsFromChats(chatList) {
+      const ids = new Set();
+      (chatList || []).forEach(c => {
+        (c.messages || []).forEach(m => {
+          (m.attachments || []).forEach(att => { if (att.mediaId) ids.add(att.mediaId); });
+          (m.generatedImageIds || []).forEach(id => ids.add(id));
         });
       });
-      return counts;
+      return ids;
     }
 
     async function persistMessageMedia(chat, msg) {
+      const ops = [];
       if (msg.attachments && msg.attachments.length > 0) {
-        for (let i = 0; i < msg.attachments.length; i++) {
-          const att = msg.attachments[i];
+        msg.attachments.forEach((att, i) => {
           const mediaId = att.mediaId || `att_${chat.id}_${msg.id}_${i}`;
           att.mediaId = mediaId;
-          if (att.dataUrl || att.base64Data) {
-            await putMediaItem(mediaId, {
+          if (att.dataUrl || att.base64Data || att.textContent) {
+            ops.push(putMediaItem(mediaId, {
               name: att.name,
               type: att.type,
               dataUrl: att.dataUrl || '',
               base64Data: att.base64Data || '',
-              textPreview: att.textPreview || ''
-            });
+              textContent: att.textContent || ''
+            }));
           }
-        }
+        });
       }
-
       if (msg.generatedImages && msg.generatedImages.length > 0) {
         const imgIds = [];
-        for (let i = 0; i < msg.generatedImages.length; i++) {
-          const url = msg.generatedImages[i];
-          if (!url) continue;
+        msg.generatedImages.forEach((url, i) => {
+          if (!url) return;
           const imgId = (msg.generatedImageIds && msg.generatedImageIds[i]) || `img_${chat.id}_${msg.id}_${i}`;
           imgIds.push(imgId);
-          await putMediaItem(imgId, {
-            type: 'image/png',
-            dataUrl: url
-          });
-        }
+          ops.push(putMediaItem(imgId, { type: 'image/png', dataUrl: url }));
+        });
         msg.generatedImageIds = imgIds;
       }
+      if (ops.length > 0) await Promise.all(ops);
     }
 
     async function hydrateChatsMedia() {
@@ -1084,22 +1049,22 @@
         for (const msg of chat.messages || []) {
           if (msg.attachments && msg.attachments.length > 0) {
             for (const att of msg.attachments) {
-              if (att.mediaId && (!att.dataUrl || !att.base64Data)) {
-                const rec = await getMediaItem(att.mediaId);
+              if (att.mediaId && (!att.dataUrl || !att.base64Data || !att.textContent)) {
+                const rec = await getMediaItem(att.mediaId).catch(() => null);
                 if (rec) {
                   att.dataUrl = rec.dataUrl || att.dataUrl || '';
                   att.base64Data = rec.base64Data || att.base64Data || '';
-                  att.textPreview = rec.textPreview || att.textPreview || '';
+                  att.textContent = rec.textContent || att.textContent || '';
                   att.type = rec.type || att.type;
                   changed = true;
                 }
               }
             }
           }
-          if (msg.generatedImageIds && msg.generatedImageIds.length > 0) {
+          if (msg.generatedImageIds && msg.generatedImageIds.length > 0 && (!msg.generatedImages || msg.generatedImages.length === 0)) {
             const imgs = [];
             for (const imgId of msg.generatedImageIds) {
-              const rec = await getMediaItem(imgId);
+              const rec = await getMediaItem(imgId).catch(() => null);
               if (rec && rec.dataUrl) imgs.push(rec.dataUrl);
             }
             if (imgs.length > 0) {
@@ -1112,6 +1077,7 @@
       if (changed) renderMessages(false);
     }
 
+    // Settings & Migration
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
@@ -1125,109 +1091,77 @@
 
     function saveSettingsToStorage() {
       try {
-        const payload = { ...settings };
-        delete payload.savedApiKeys;
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(payload));
-      } catch (e) {
-        console.warn('Settings save failed:', e);
-        showToast('設定の保存に失敗しました。', true);
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch {
+        showToast('設定の保存に失敗しました', true);
       }
     }
 
     function loadChats() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CHATS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        }
+        const legacy = localStorage.getItem('gemini_ui_chats_v37');
+        if (legacy) {
+          const parsed = JSON.parse(legacy);
+          if (Array.isArray(parsed)) return parsed;
+        }
+        return [];
       } catch {
         return [];
       }
     }
 
     function buildLightweightChatsForStorage() {
-      const recentChats = chats.slice(0, 30);
-      return recentChats.map((c) => ({
+      return chats.slice(0, 30).map(c => ({
         id: c.id,
         title: c.title,
         updatedAt: c.updatedAt,
-        messages: (c.messages || []).slice(-60).map((m) => {
-          const cleanMsg = {
-            id: m.id,
-            role: m.role,
-            text: m.text || '',
-            hasError: Boolean(m.hasError)
-          };
-          if (m.role === 'user') {
-            cleanMsg.isImageGenRequest = Boolean(m.isImageGenRequest);
-            if (m.requestedModel) cleanMsg.requestedModel = m.requestedModel;
-          }
-          if (m.attachments && m.attachments.length > 0) {
-            cleanMsg.attachments = m.attachments.map((att) => ({
-              name: att.name,
-              type: att.type,
-              mediaId: att.mediaId || ''
-            }));
-          }
-          if (m.generatedImageIds && m.generatedImageIds.length > 0) {
-            cleanMsg.generatedImageIds = m.generatedImageIds;
-          }
-          return cleanMsg;
-        })
+        messages: (c.messages || []).slice(-80).map(m => ({
+          id: m.id,
+          role: m.role,
+          text: m.text || '',
+          hasError: Boolean(m.hasError),
+          isImageGenRequest: Boolean(m.isImageGenRequest),
+          modelUsed: m.modelUsed || '',
+          attachments: (m.attachments || []).map(att => ({
+            name: att.name,
+            type: att.type,
+            mediaId: att.mediaId || ''
+          })),
+          generatedImageIds: m.generatedImageIds || []
+        }))
       }));
     }
 
-    function saveChats(prevRefCounts = null, cleanupMedia = false) {
+    function saveChats(prevMediaIds = null) {
+      const lightData = buildLightweightChatsForStorage();
       try {
-        const lightData = buildLightweightChatsForStorage();
         localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(lightData));
         if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
-        if (cleanupMedia && prevRefCounts) {
-          const nextCounts = collectMediaRefCounts(lightData);
-          const removed = [];
-          prevRefCounts.forEach((_, id) => {
-            if (!nextCounts.has(id)) removed.push(id);
-          });
-          if (removed.length > 0) deleteMediaItems(removed);
-        }
-      } catch (e) {
-        console.warn('Storage write skipped:', e);
-        showToast('履歴の保存に失敗しました（ストレージ容量を確認してください）。', true);
+      } catch {
+        showToast('履歴の保存容量が上限に達しました', true);
+      }
+      if (prevMediaIds) {
+        const activeIds = collectMediaIdsFromChats(buildLightweightChatsForStorage());
+        const removed = Array.from(prevMediaIds).filter(id => !activeIds.has(id));
+        deleteMediaItems(removed).catch(() => showToast('不要メディアの削除に失敗しました', true));
       }
     }
 
-    function scheduleStreamSave() {
-      if (streamSaveTimer) return;
-      streamSaveTimer = setTimeout(() => {
-        streamSaveTimer = null;
-        saveChats();
-      }, 600);
-    }
-
-    function flushStreamSave() {
-      if (streamSaveTimer) {
-        clearTimeout(streamSaveTimer);
-        streamSaveTimer = null;
-      }
-      saveChats();
-    }
-
-    function getEffectiveTextModel() {
-      return settings.model === 'custom' && settings.customModel.trim()
-        ? settings.customModel.trim()
-        : settings.model || APP_CONFIG.DEFAULT_TEXT_MODEL;
-    }
-
-    function getEffectiveImageModel() {
-      return (settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL).trim();
-    }
-
-    function getEffectiveModel() {
-      return isImageGenMode ? getEffectiveImageModel() : getEffectiveTextModel();
+    function getEffectiveModel(overrideModel = '', forceImage = null) {
+      const useImg = forceImage !== null ? forceImage : isImageGenMode;
+      if (useImg) return (overrideModel || settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL).trim();
+      if (overrideModel) return overrideModel;
+      return settings.model === 'custom' && settings.customModel.trim() ? settings.customModel.trim() : settings.model;
     }
 
     function applyThemeAndBadge() {
       document.documentElement.setAttribute('data-theme', settings.theme || 'light');
-      activeModelBadge.textContent = getEffectiveModel();
+      el.activeModelBadge.textContent = getEffectiveModel();
     }
 
     function createChat(switchImmediately = true) {
@@ -1245,20 +1179,21 @@
     }
 
     function getActiveChat() {
-      let chat = chats.find((c) => c.id === activeChatId);
+      let chat = chats.find(c => c.id === activeChatId);
       if (!chat) chat = createChat(true);
       return chat;
     }
 
     function renderSidebar() {
-      chatListEl.innerHTML = '';
-      chats.forEach((chat) => {
+      el.chatList.innerHTML = '';
+      chats.forEach(chat => {
         const item = document.createElement('div');
         item.className = 'chat-item' + (chat.id === activeChatId ? ' active' : '');
+        item.setAttribute('role', 'listitem');
 
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
-        selectBtn.className = 'chat-item-select-btn';
+        selectBtn.className = 'chat-item-select';
         selectBtn.textContent = chat.title || '無題のチャット';
         selectBtn.onclick = () => {
           if (isGenerating || activeChatId === chat.id) return;
@@ -1268,8 +1203,8 @@
           renderSidebar();
           renderMessages();
           if (window.innerWidth <= 768) {
-            sidebar.classList.add('collapsed');
-            sidebarOverlay.classList.remove('open');
+            el.sidebar.classList.add('collapsed');
+            el.sidebarOverlay.classList.remove('open');
           }
         };
 
@@ -1279,18 +1214,19 @@
         const renameBtn = document.createElement('button');
         renameBtn.className = 'icon-btn-sm';
         renameBtn.title = '名前を変更';
-        renameBtn.ariaLabel = '名前を変更';
+        renameBtn.setAttribute('aria-label', '名前を変更');
         renameBtn.type = 'button';
-        renameBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
-        renameBtn.onclick = async () => {
-          const nextName = await openActionModal({
+        renameBtn.innerHTML = SVG_ICONS.edit;
+        renameBtn.onclick = async (e) => {
+          e.stopPropagation();
+          const nextName = await openActionDialog({
             title: 'トーク名の変更',
             message: '新しいトーク名を入力してください。',
-            inputValue: chat.title || '',
-            confirmText: '保存'
+            inputValue: chat.title,
+            confirmLabel: '変更'
           });
           if (nextName) {
-            chat.title = nextName.slice(0, 80);
+            chat.title = nextName;
             saveChats();
             renderSidebar();
           }
@@ -1299,21 +1235,22 @@
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'icon-btn-sm delete';
         deleteBtn.title = '削除';
-        deleteBtn.ariaLabel = '削除';
+        deleteBtn.setAttribute('aria-label', '削除');
         deleteBtn.type = 'button';
-        deleteBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
-        deleteBtn.onclick = async () => {
-          const ok = await openActionModal({
+        deleteBtn.innerHTML = SVG_ICONS.trash;
+        deleteBtn.onclick = async (e) => {
+          e.stopPropagation();
+          const ok = await openActionDialog({
             title: 'トークの削除',
-            message: `トーク「${chat.title}」を削除しますか？`,
-            confirmText: '削除',
+            message: `「${chat.title}」を削除しますか？`,
+            confirmLabel: '削除',
             danger: true
           });
           if (!ok) return;
-          const prevCounts = collectMediaRefCounts(chats);
-          chats = chats.filter((c) => c.id !== chat.id);
+          const prevIds = collectMediaIdsFromChats(chats);
+          chats = chats.filter(c => c.id !== chat.id);
           if (activeChatId === chat.id) activeChatId = chats[0] ? chats[0].id : null;
-          saveChats(prevCounts, true);
+          saveChats(prevIds);
           if (!activeChatId) createChat(true);
           else { renderSidebar(); renderMessages(); }
         };
@@ -1322,7 +1259,7 @@
         actions.appendChild(deleteBtn);
         item.appendChild(selectBtn);
         item.appendChild(actions);
-        chatListEl.appendChild(item);
+        el.chatList.appendChild(item);
       });
     }
 
@@ -1333,12 +1270,9 @@
     }
 
     function renderMarkdownWithEnhancements(text) {
-      if (window.__cdnFailed || typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+      if (!window.marked || !window.DOMPurify) {
         const fallback = document.createElement('div');
-        const p = document.createElement('p');
-        p.style.whiteSpace = 'pre-wrap';
-        p.textContent = text || '';
-        fallback.appendChild(p);
+        fallback.innerHTML = `<div class="status-banner">${SVG_ICONS.alert}<span>セキュリティ検証ライブラリが読み込めなかったため描画を停止しました。</span></div>`;
         return fallback;
       }
 
@@ -1352,7 +1286,7 @@
       const temp = document.createElement('div');
       temp.innerHTML = safeHtml;
 
-      temp.querySelectorAll('pre').forEach((pre) => {
+      temp.querySelectorAll('pre').forEach(pre => {
         const codeEl = pre.querySelector('code');
         const rawCode = codeEl ? codeEl.textContent : pre.textContent;
         let lang = 'code';
@@ -1377,19 +1311,16 @@
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'code-copy-btn';
-        copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
+        copyBtn.innerHTML = `${SVG_ICONS.copy}<span>コピー</span>`;
         copyBtn.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(rawCode);
-            copyBtn.classList.add('copied');
-            copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>コピー完了</span>';
-            setTimeout(() => {
-              copyBtn.classList.remove('copied');
-              copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
-            }, 1800);
-          } catch {
-            showToast('クリップボードへのコピーに失敗しました。', true);
-          }
+          const ok = await copyToClipboard(rawCode, 'コードをコピーしました');
+          if (!ok) return;
+          copyBtn.classList.add('copied');
+          copyBtn.innerHTML = `${SVG_ICONS.check}<span>コピー完了</span>`;
+          setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyBtn.innerHTML = `${SVG_ICONS.copy}<span>コピー</span>`;
+          }, 1800);
         };
 
         stickyAnchor.appendChild(copyBtn);
@@ -1424,7 +1355,7 @@
           dlLink.href = imgDataUrl;
           dlLink.download = `generated_${Date.now()}_${i + 1}.png`;
           dlLink.className = 'msg-pill-btn';
-          dlLink.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>保存</span>';
+          dlLink.innerHTML = `${SVG_ICONS.download}<span>保存</span>`;
 
           actRow.appendChild(dlLink);
           card.appendChild(img);
@@ -1440,26 +1371,25 @@
     }
 
     function isNearBottom() {
-      return chatScrollArea.scrollHeight - chatScrollArea.scrollTop - chatScrollArea.clientHeight <= 140;
+      const distance = el.chatScrollArea.scrollHeight - el.chatScrollArea.scrollTop - el.chatScrollArea.clientHeight;
+      return distance < 140;
     }
 
-    function updateStreamingAssistantDom(msg) {
-      const shouldStick = isNearBottom();
+    function updateStreamingAssistantDom(msg, shouldFollow) {
       const row = document.getElementById('msg_' + msg.id);
-      if (!row) { renderMessages(shouldStick); return; }
+      if (!row) { renderMessages(shouldFollow); return; }
       const bodyEl = row.querySelector('.assistant-body');
       if (bodyEl) populateAssistantBody(bodyEl, msg);
-      if (shouldStick) scrollToChatBottom();
+      if (shouldFollow) scrollToChatBottom();
       updateScrollBottomButton();
-      scheduleStreamSave();
     }
 
     function renderMessages(scrollToBottom = true) {
       const chat = getActiveChat();
-      chatContainer.innerHTML = '';
+      el.chatContainer.innerHTML = '';
 
       if (!chat.messages || chat.messages.length === 0) {
-        chatContainer.innerHTML = `
+        el.chatContainer.innerHTML = `
           <div class="empty-state">
             <h1>こんにちは</h1>
             <p>質問、文章作成、プログラミング、画像生成など何でもお任せください。<br>設定から API キーを入力すると本格的なAI機能が有効になります。</p>
@@ -1498,12 +1428,11 @@
             saveBtn.onclick = () => {
               const updatedText = textarea.value.trim();
               if (!updatedText && (!msg.attachments || msg.attachments.length === 0)) return;
-              const prevCounts = collectMediaRefCounts(chats);
+              const prevIds = collectMediaIdsFromChats(chats);
               msg.text = updatedText;
-              msg.requestedModel = msg.isImageGenRequest ? getEffectiveImageModel() : getEffectiveTextModel();
               chat.messages = chat.messages.slice(0, index + 1);
               editingMessageId = null;
-              saveChats(prevCounts, true);
+              saveChats(prevIds);
               renderMessages(true);
               generateAssistantResponse(chat, msg);
             };
@@ -1523,14 +1452,14 @@
             if (msg.attachments && msg.attachments.length > 0) {
               const attWrap = document.createElement('div');
               attWrap.className = 'user-attachments';
-              msg.attachments.forEach((att) => {
+              msg.attachments.forEach(att => {
                 const chip = document.createElement('div');
                 chip.className = 'attachment-chip-preview';
                 if (att.type && att.type.startsWith('image/') && att.dataUrl) {
                   chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
                 } else {
-                  const previewSuffix = att.textPreview ? ` (${att.textPreview.length}字)` : '';
-                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name + previewSuffix)}</span></div>`;
+                  const snippet = att.textContent ? `<div class="attachment-text-snippet">${escapeHtml(att.textContent.slice(0, 220))}</div>` : '';
+                  chip.innerHTML = `<div class="attachment-file-badge">${SVG_ICONS.file}<span>${escapeHtml(att.name)}</span></div>${snippet}`;
                 }
                 attWrap.appendChild(chip);
               });
@@ -1552,8 +1481,8 @@
             editBtn.type = 'button';
             editBtn.className = 'icon-btn-sm';
             editBtn.title = '編集';
-            editBtn.ariaLabel = '編集';
-            editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+            editBtn.setAttribute('aria-label', '編集');
+            editBtn.innerHTML = SVG_ICONS.edit;
             editBtn.onclick = () => {
               if (isGenerating) return;
               editingMessageId = msg.id;
@@ -1564,24 +1493,24 @@
             delBtn.type = 'button';
             delBtn.className = 'icon-btn-sm delete';
             delBtn.title = '削除';
-            delBtn.ariaLabel = '削除';
-            delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+            delBtn.setAttribute('aria-label', '削除');
+            delBtn.innerHTML = SVG_ICONS.trash;
             delBtn.onclick = async () => {
               if (isGenerating) return;
-              const ok = await openActionModal({
+              const ok = await openActionDialog({
                 title: 'メッセージの削除',
                 message: 'このメッセージと後続の応答を削除しますか？',
-                confirmText: '削除',
+                confirmLabel: '削除',
                 danger: true
               });
               if (!ok) return;
-              const prevCounts = collectMediaRefCounts(chats);
+              const prevIds = collectMediaIdsFromChats(chats);
               let deleteCount = 1;
               while (chat.messages[index + deleteCount] && chat.messages[index + deleteCount].role === 'assistant') {
                 deleteCount++;
               }
               chat.messages.splice(index, deleteCount);
-              saveChats(prevCounts, true);
+              saveChats(prevIds);
               renderMessages(false);
             };
 
@@ -1589,8 +1518,8 @@
             jumpTopBtn.type = 'button';
             jumpTopBtn.className = 'icon-btn-sm';
             jumpTopBtn.title = '先頭へ';
-            jumpTopBtn.ariaLabel = '先頭へ';
-            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.setAttribute('aria-label', '先頭へ');
+            jumpTopBtn.innerHTML = SVG_ICONS.up;
             jumpTopBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
             footerActions.appendChild(editBtn);
@@ -1606,7 +1535,7 @@
 
           const header = document.createElement('div');
           header.className = 'assistant-header';
-          header.innerHTML = '<span class="assistant-avatar" aria-hidden="true">G</span><span>Gemini</span>';
+          header.innerHTML = `<span class="assistant-avatar">G</span><span>Gemini</span>`;
           contentWrap.appendChild(header);
 
           const body = document.createElement('div');
@@ -1622,14 +1551,14 @@
             regenBtn.type = 'button';
             regenBtn.className = 'icon-btn-sm';
             regenBtn.title = '再生成';
-            regenBtn.ariaLabel = '再生成';
-            regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+            regenBtn.setAttribute('aria-label', '再生成');
+            regenBtn.innerHTML = SVG_ICONS.regen;
             regenBtn.onclick = () => {
               if (isGenerating) return;
-              const prevCounts = collectMediaRefCounts(chats);
+              const prevIds = collectMediaIdsFromChats(chats);
               const prevUserMsg = chat.messages[index - 1];
               chat.messages.splice(index, 1);
-              saveChats(prevCounts, true);
+              saveChats(prevIds);
               renderMessages(true);
               if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
             };
@@ -1638,8 +1567,8 @@
             jumpTopBtn.type = 'button';
             jumpTopBtn.className = 'icon-btn-sm';
             jumpTopBtn.title = '先頭へ';
-            jumpTopBtn.ariaLabel = '先頭へ';
-            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.setAttribute('aria-label', '先頭へ');
+            jumpTopBtn.innerHTML = SVG_ICONS.up;
             jumpTopBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
             footerActions.appendChild(regenBtn);
@@ -1650,18 +1579,13 @@
               copyBtn.type = 'button';
               copyBtn.className = 'icon-btn-sm';
               copyBtn.title = 'コピー';
-              copyBtn.ariaLabel = 'コピー';
-              copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+              copyBtn.setAttribute('aria-label', 'コピー');
+              copyBtn.innerHTML = SVG_ICONS.copy;
               copyBtn.onclick = async () => {
-                try {
-                  await navigator.clipboard.writeText(msg.text || '');
-                  copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-                  setTimeout(() => {
-                    copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-                  }, 1500);
-                } catch {
-                  showToast('クリップボードへのコピーに失敗しました。', true);
-                }
+                const ok = await copyToClipboard(msg.text || '', '応答をコピーしました');
+                if (!ok) return;
+                copyBtn.innerHTML = SVG_ICONS.check;
+                setTimeout(() => { copyBtn.innerHTML = SVG_ICONS.copy; }, 1500);
               };
               footerActions.appendChild(copyBtn);
             }
@@ -1673,16 +1597,16 @@
               errFooter.className = 'assistant-error-footer';
               const retryBtn = document.createElement('button');
               retryBtn.type = 'button';
-              retryBtn.className = 'msg-pill-btn';
+              retryBtn.className = 'msg-pill-btn danger';
               retryBtn.style.backgroundColor = 'var(--danger)';
               retryBtn.style.borderColor = 'var(--danger)';
               retryBtn.style.color = '#fff';
               retryBtn.textContent = '再試行';
               retryBtn.onclick = () => {
-                const prevCounts = collectMediaRefCounts(chats);
+                const prevIds = collectMediaIdsFromChats(chats);
                 const prevUserMsg = chat.messages[index - 1];
                 chat.messages.splice(index, 1);
-                saveChats(prevCounts, true);
+                saveChats(prevIds);
                 renderMessages(true);
                 if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
               };
@@ -1694,7 +1618,7 @@
           row.appendChild(contentWrap);
         }
 
-        chatContainer.appendChild(row);
+        el.chatContainer.appendChild(row);
       });
 
       if (scrollToBottom) scrollToChatBottom();
@@ -1702,30 +1626,21 @@
     }
 
     function scrollToChatBottom() {
-      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+      el.chatScrollArea.scrollTop = el.chatScrollArea.scrollHeight;
     }
 
     function updateScrollBottomButton() {
-      const distanceFromBottom = chatScrollArea.scrollHeight - chatScrollArea.scrollTop - chatScrollArea.clientHeight;
-      if (distanceFromBottom > 90) scrollBottomBtn.classList.add('visible');
-      else scrollBottomBtn.classList.remove('visible');
+      const distanceFromBottom = el.chatScrollArea.scrollHeight - el.chatScrollArea.scrollTop - el.chatScrollArea.clientHeight;
+      el.scrollBottomBtn.classList.toggle('visible', distanceFromBottom > 90);
     }
 
     function setGeneratingState(generating) {
       isGenerating = generating;
-      if (generating) {
-        sendStopBtn.classList.add('generating');
-        sendStopBtn.title = '停止';
-        sendStopBtn.ariaLabel = '停止';
-        sendIcon.style.display = 'none';
-        stopIcon.style.display = 'block';
-      } else {
-        sendStopBtn.classList.remove('generating');
-        sendStopBtn.title = '送信';
-        sendStopBtn.ariaLabel = '送信';
-        sendIcon.style.display = 'block';
-        stopIcon.style.display = 'none';
-      }
+      el.sendStopBtn.classList.toggle('generating', generating);
+      el.sendStopBtn.title = generating ? '停止' : '送信';
+      el.sendStopBtn.setAttribute('aria-label', generating ? '停止' : '送信');
+      el.sendIcon.style.display = generating ? 'none' : 'block';
+      el.stopIcon.style.display = generating ? 'block' : 'none';
     }
 
     async function handleSendOrStop() {
@@ -1734,7 +1649,7 @@
         return;
       }
 
-      const text = promptInput.value.trim();
+      const text = el.promptInput.value.trim();
       if (!text && pendingFiles.length === 0) return;
 
       const chat = getActiveChat();
@@ -1749,21 +1664,21 @@
         text,
         attachments: [...pendingFiles],
         isImageGenRequest: isImageGenMode,
-        requestedModel: getEffectiveModel()
+        modelUsed: getEffectiveModel()
       };
 
       chat.messages.push(userMsg);
       chat.updatedAt = Date.now();
 
-      promptInput.value = '';
-      promptInput.style.height = 'auto';
+      el.promptInput.value = '';
+      el.promptInput.style.height = 'auto';
       pendingFiles = [];
       renderPendingAttachments();
       saveChats();
       renderSidebar();
       renderMessages(true);
 
-      await persistMessageMedia(chat, userMsg);
+      await persistMessageMedia(chat, userMsg).catch(() => showToast('添付ファイルの保存に失敗しました', true));
       saveChats();
 
       await generateAssistantResponse(chat, userMsg);
@@ -1771,7 +1686,6 @@
 
     async function runImageGeneration(apiKey, promptText, modelName, assistantMsg, signal) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1792,7 +1706,7 @@
       const imgs = [];
       let textOut = '';
 
-      respParts.forEach((p) => {
+      respParts.forEach(p => {
         if (p.inlineData && p.inlineData.data) {
           const mime = p.inlineData.mimeType || 'image/png';
           imgs.push(`data:${mime};base64,${p.inlineData.data}`);
@@ -1801,99 +1715,74 @@
         }
       });
 
-      if (imgs.length === 0) throw new Error('画像が生成されませんでした。画像対応モデルが指定されているか確認してください。');
+      if (imgs.length === 0) throw new Error('画像が生成されませんでした。画像対応モデルを確認してください。');
       assistantMsg.generatedImages = imgs;
       assistantMsg.text = textOut;
     }
 
-    function isTextLikeFile(file) {
-      if (file.type && (file.type.startsWith('text/') || file.type.includes('json') || file.type.includes('xml') || file.type.includes('javascript'))) {
-        return true;
-      }
-      return /\.(txt|md|csv|json|xml|yaml|yml|html|css|js|ts|jsx|tsx|py|java|c|cpp|cs|go|rs|sh|log)$/i.test(file.name || '');
-    }
-
-    function parseSseEvents(buffer) {
-      const events = [];
-      const normalized = buffer.replace(/\r\n/g, '\n');
-      const blocks = normalized.split('\n\n');
-      const remainder = blocks.pop() || '';
-      for (const block of blocks) {
-        if (!block.trim()) continue;
-        const dataLines = block
-          .split('\n')
-          .filter((line) => line.startsWith('data:'))
-          .map((line) => line.slice(5).trimStart());
-        if (dataLines.length > 0) events.push(dataLines.join('\n'));
-      }
-      return { events, remainder };
-    }
-
     async function generateAssistantResponse(chat, triggerUserMsg) {
+      const useImageGen = triggerUserMsg ? Boolean(triggerUserMsg.isImageGenRequest) : isImageGenMode;
+      const modelName = getEffectiveModel(triggerUserMsg?.modelUsed || '', useImageGen);
+
       const assistantMsg = {
         id: 'm_' + Date.now() + '_a',
         role: 'assistant',
         text: '',
         generatedImages: [],
         generatedImageIds: [],
+        isImageGenRequest: useImageGen,
+        modelUsed: modelName,
         isStreaming: true,
         hasError: false
       };
       chat.messages.push(assistantMsg);
-      saveChats();
       renderMessages(true);
 
       setGeneratingState(true);
       abortController = new AbortController();
-
-      const useImageGen = triggerUserMsg ? Boolean(triggerUserMsg.isImageGenRequest) : isImageGenMode;
-      const targetModel = triggerUserMsg && triggerUserMsg.requestedModel
-        ? triggerUserMsg.requestedModel
-        : (useImageGen ? getEffectiveImageModel() : getEffectiveTextModel());
+      let shouldFollow = true;
 
       try {
         if (!settings.apiKey.trim()) {
           if (useImageGen) {
-            const svgDemo = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#ede9fe"/><circle cx="320" cy="175" r="70" fill="#6d28d9"/><text x="320" y="300" font-family="sans-serif" font-size="18" fill="#1f1b24" text-anchor="middle">画像生成デモプレビュー</text></svg>';
-            await new Promise((r) => setTimeout(r, 400));
+            const svgDemo = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#ede9fe"/><circle cx="320" cy="175" r="70" fill="#6d28d9"/><text x="320" y="300" font-family="sans-serif" font-size="18" fill="#1f1b24" text-anchor="middle">画像生成デモプレビュー</text></svg>`;
+            await new Promise(r => setTimeout(r, 400));
             assistantMsg.generatedImages = ['data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDemo)];
             assistantMsg.text = 'APIキー未設定のためデモ画像を表示しています。設定からAPIキーを入力してください。';
           } else {
-            const demoText = `APIキー未設定のデモモードです。\n\n右上の設定から **Gemini API キー** を入力すると、\`${targetModel}\` と本格的な会話が可能になります。`;
-            for (let i = 0; i < demoText.length; i += 5) {
+            const demoText = `APIキー未設定のデモモードです。\n\n右上の設定から **Gemini API キー** を入力すると、\`${modelName}\` と本格的な会話が可能になります。`;
+            for (let i = 0; i < demoText.length; i += 6) {
               if (abortController.signal.aborted) break;
-              assistantMsg.text += demoText.slice(i, i + 5);
-              updateStreamingAssistantDom(assistantMsg);
-              await new Promise((r) => setTimeout(r, 20));
+              shouldFollow = isNearBottom();
+              assistantMsg.text += demoText.slice(i, i + 6);
+              updateStreamingAssistantDom(assistantMsg, shouldFollow);
+              await new Promise(r => setTimeout(r, 18));
             }
           }
         } else if (useImageGen) {
-          const lastUser = triggerUserMsg || [...chat.messages].reverse().find((m) => m.role === 'user');
-          await runImageGeneration(settings.apiKey.trim(), lastUser ? lastUser.text : '', targetModel, assistantMsg, abortController.signal);
+          const lastUser = triggerUserMsg || [...chat.messages].reverse().find(m => m.role === 'user');
+          await runImageGeneration(settings.apiKey.trim(), lastUser ? lastUser.text : '', modelName, assistantMsg, abortController.signal);
         } else {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(settings.apiKey.trim())}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(settings.apiKey.trim())}`;
 
-          let historyMessages = chat.messages.filter((m) => m.id !== assistantMsg.id);
+          let historyMessages = chat.messages.filter(m => m.id !== assistantMsg.id);
           const limit = parseInt(settings.contextLimit, 10);
           if (limit > 0 && historyMessages.length > limit) {
             historyMessages = historyMessages.slice(-limit);
           }
 
-          const contents = historyMessages.map((m) => {
+          const contents = historyMessages.map(m => {
             const parts = [];
-            if (m.attachments && m.attachments.length > 0) {
-              m.attachments.forEach((att) => {
-                if (att.base64Data) {
-                  parts.push({ inlineData: { mimeType: att.type || 'application/octet-stream', data: att.base64Data } });
-                }
-                if (att.textPreview) {
-                  parts.push({ text: `[添付ファイル: ${att.name}]\n${att.textPreview}` });
-                }
-              });
-            }
+            (m.attachments || []).forEach(att => {
+              if (att.textContent) {
+                parts.push({ text: `[添付ファイル: ${att.name}]\n${att.textContent}` });
+              } else if (att.base64Data) {
+                parts.push({ inlineData: { mimeType: att.type || 'application/octet-stream', data: att.base64Data } });
+              }
+            });
             if (m.text) parts.push({ text: m.text });
             return { role: m.role === 'user' ? 'user' : 'model', parts };
-          }).filter((c) => c.parts.length > 0);
+          }).filter(c => c.parts.length > 0);
 
           const body = { contents };
           if (settings.systemPrompt.trim()) {
@@ -1915,58 +1804,70 @@
           const reader = response.body.getReader();
           const decoder = new TextDecoder('utf-8');
           let buffer = '';
+          let eventDataLines = [];
+
+          const flushEvent = () => {
+            if (eventDataLines.length === 0) return;
+            const jsonStr = eventDataLines.join('\n').trim();
+            eventDataLines = [];
+            if (!jsonStr || jsonStr === '[DONE]') return;
+            const parsed = JSON.parse(jsonStr);
+            if (parsed.error?.message) throw new Error(parsed.error.message);
+            const respParts = parsed.candidates?.[0]?.content?.parts || [];
+            let updated = false;
+            respParts.forEach(p => {
+              if (p.text) { assistantMsg.text += p.text; updated = true; }
+            });
+            if (updated) {
+              shouldFollow = isNearBottom();
+              updateStreamingAssistantDom(assistantMsg, shouldFollow);
+            }
+          };
 
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
-            const parsedSse = parseSseEvents(buffer);
-            buffer = parsedSse.remainder;
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
 
-            for (const payload of parsedSse.events) {
-              if (!payload || payload === '[DONE]') continue;
-              try {
-                const parsed = JSON.parse(payload);
-                if (parsed.error && parsed.error.message) {
-                  throw new Error(parsed.error.message);
-                }
-                const respParts = parsed.candidates?.[0]?.content?.parts || [];
-                let updated = false;
-                respParts.forEach((p) => {
-                  if (p.text) { assistantMsg.text += p.text; updated = true; }
-                });
-                if (updated) updateStreamingAssistantDom(assistantMsg);
-              } catch (parseErr) {
-                if (parseErr instanceof SyntaxError) continue;
-                throw parseErr;
+            for (const rawLine of lines) {
+              const line = rawLine.replace(/\r$/, '');
+              if (line.startsWith('data:')) {
+                eventDataLines.push(line.slice(5).trimStart());
+              } else if (line === '') {
+                flushEvent();
               }
             }
           }
+          flushEvent();
         }
       } catch (err) {
         assistantMsg.hasError = true;
         if (err.name === 'AbortError') {
           assistantMsg.text += '\n\n*(生成を停止しました)*';
         } else {
-          let specificAdvice = '';
-          if (err.message.includes('403') || err.message.includes('API key')) {
-            specificAdvice = ' **【確認】APIキーが無効または権限がありません。** 設定から正しいキーが入力されているか確認してください。';
+          let advice = '';
+          if (err.message.includes('403') || err.message.toLowerCase().includes('api key')) {
+            advice = '\n\nAPIキーが無効または権限不足の可能性があります。設定を確認してください。';
           } else if (err.message.includes('429')) {
-            specificAdvice = ' **【確認】リクエスト制限（クォータ）を超過しました。** しばらく時間を置いてから再度お試しください。';
+            advice = '\n\nリクエスト制限（クォータ）を超過しました。時間をおいて再試行してください。';
           }
-          assistantMsg.text = `**エラーが発生しました**\n\n\`${err.message}\`\n${specificAdvice}`;
+          assistantMsg.text = `エラーが発生しました: \`${err.message}\`${advice}`;
         }
       } finally {
         assistantMsg.isStreaming = false;
+        chat.updatedAt = Date.now();
         setGeneratingState(false);
         abortController = null;
-        await persistMessageMedia(chat, assistantMsg);
-        flushStreamSave();
-        renderMessages(isNearBottom());
+        saveChats();
+        renderMessages(shouldFollow);
+        await persistMessageMedia(chat, assistantMsg).catch(() => showToast('応答メディアの保存に失敗しました', true));
+        saveChats();
       }
     }
 
-    function compressImageFile(file, maxDim = 800, quality = 0.7) {
+    function compressImageFile(file, maxDim = 800, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -1990,8 +1891,14 @@
       });
     }
 
+    function isTextLikeFile(file) {
+      if (!file) return false;
+      if (file.type && (file.type.startsWith('text/') || /json|xml|csv|javascript|typescript/.test(file.type))) return true;
+      return /\.(txt|md|csv|json|xml|yaml|yml|log|html|css|js|ts|py|java|c|cpp|h|rs|go|sh)$/i.test(file.name || '');
+    }
+
     function renderPendingAttachments() {
-      pendingAttachmentsEl.innerHTML = '';
+      el.pendingAttachments.innerHTML = '';
       pendingFiles.forEach((file, idx) => {
         const item = document.createElement('div');
         item.className = 'pending-item';
@@ -2003,234 +1910,210 @@
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'remove-pending-btn';
-        removeBtn.ariaLabel = `${file.name} を削除`;
-        removeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        removeBtn.setAttribute('aria-label', '添付を削除');
+        removeBtn.innerHTML = SVG_ICONS.close;
         removeBtn.onclick = () => { pendingFiles.splice(idx, 1); renderPendingAttachments(); };
         item.appendChild(removeBtn);
-        pendingAttachmentsEl.appendChild(item);
+        el.pendingAttachments.appendChild(item);
       });
     }
 
-    function encodeUtf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
+    // Share Code Helpers (TextEncoder / TextDecoder)
+    function encodeSharePayload(chat) {
+      const payload = {
+        v: 1,
+        title: String(chat.title || '無題のチャット').slice(0, 80),
+        messages: (chat.messages || []).slice(-APP_CONFIG.MAX_SHARE_MESSAGES).map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          text: String(m.text || '').slice(0, 20000)
+        }))
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
     }
 
-    function decodeBase64ToUtf8(base64) {
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    function decodeSharePayload(code) {
+      const bin = atob(code);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.messages)) {
+        throw new Error('Invalid payload');
+      }
+      const safeMessages = parsed.messages
+        .slice(0, APP_CONFIG.MAX_SHARE_MESSAGES)
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
+        .map((m, idx) => ({
+          id: `m_imp_${Date.now()}_${idx}`,
+          role: m.role,
+          text: m.text.slice(0, 20000),
+          hasError: false
+        }));
+      return {
+        id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: String(parsed.title || 'インポートしたチャット').slice(0, 80),
+        updatedAt: Date.now(),
+        messages: safeMessages
+      };
     }
 
     // Event Listeners
-    toggleSidebarBtn.onclick = () => {
-      sidebar.classList.toggle('collapsed');
-      if (window.innerWidth <= 768) sidebarOverlay.classList.toggle('open', !sidebar.classList.contains('collapsed'));
+    el.toggleSidebarBtn.onclick = () => {
+      el.sidebar.classList.toggle('collapsed');
+      if (window.innerWidth <= 768) el.sidebarOverlay.classList.toggle('open', !el.sidebar.classList.contains('collapsed'));
     };
-
-    sidebarOverlay.onclick = () => { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); };
-    newChatBtn.onclick = () => {
+    el.sidebarOverlay.onclick = () => { el.sidebar.classList.add('collapsed'); el.sidebarOverlay.classList.remove('open'); };
+    el.newChatBtn.onclick = () => {
       if (isGenerating) return;
       createChat(true);
-      if (window.innerWidth <= 768) { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); }
+      if (window.innerWidth <= 768) { el.sidebar.classList.add('collapsed'); el.sidebarOverlay.classList.remove('open'); }
     };
 
-    chatScrollArea.onscroll = updateScrollBottomButton;
-    scrollBottomBtn.onclick = scrollToChatBottom;
+    el.chatScrollArea.onscroll = updateScrollBottomButton;
+    el.scrollBottomBtn.onclick = scrollToChatBottom;
 
-    promptInput.oninput = () => {
-      promptInput.style.height = 'auto';
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + 'px';
+    el.promptInput.oninput = () => {
+      el.promptInput.style.height = 'auto';
+      el.promptInput.style.height = Math.min(el.promptInput.scrollHeight, 180) + 'px';
     };
-
-    promptInput.onkeydown = (e) => {
+    el.promptInput.onkeydown = (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSendOrStop(); }
     };
+    el.sendStopBtn.onclick = handleSendOrStop;
 
-    sendStopBtn.onclick = handleSendOrStop;
+    el.attachPlusBtn.onclick = () => { el.fileInput.accept = '*/*'; el.fileInput.click(); };
 
-    attachPlusBtn.onclick = () => {
-      fileInput.accept = 'image/*,text/*,.md,.csv,.json,.pdf,.js,.ts,.py,.html,.css';
-      fileInput.click();
-    };
-
-    imageGenToggleBtn.onclick = () => {
+    el.imageGenToggleBtn.onclick = () => {
       isImageGenMode = !isImageGenMode;
-      imageGenToggleBtn.classList.toggle('active', isImageGenMode);
-      imageGenToggleBtn.setAttribute('aria-pressed', String(isImageGenMode));
-      promptInput.placeholder = isImageGenMode ? '生成したい画像のプロンプト...' : 'Gemini に相談する...';
+      el.imageGenToggleBtn.classList.toggle('active', isImageGenMode);
+      el.imageGenToggleBtn.setAttribute('aria-pressed', String(isImageGenMode));
+      el.promptInput.placeholder = isImageGenMode ? '生成したい画像のプロンプト...' : 'Gemini に相談する...';
       applyThemeAndBadge();
     };
 
-    fileInput.onchange = async (e) => {
+    el.fileInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
         if (f.size > APP_CONFIG.MAX_FILE_BYTES) {
-          showToast(`${f.name} は上限（10MB）を超えています。`, true);
+          showToast(`${f.name} は上限(10MB)を超えています`, true);
           continue;
         }
         if (f.type && f.type.startsWith('image/')) {
           const comp = await compressImageFile(f);
-          pendingFiles.push({ name: f.name, type: comp.type, dataUrl: comp.dataUrl, base64Data: comp.base64Data, textPreview: '' });
+          pendingFiles.push({ name: f.name, type: comp.type, dataUrl: comp.dataUrl, base64Data: comp.base64Data });
+        } else if (isTextLikeFile(f)) {
+          const textContent = (await f.text().catch(() => '')).slice(0, APP_CONFIG.MAX_TEXT_EXTRACT_CHARS);
+          pendingFiles.push({ name: f.name, type: f.type || 'text/plain', textContent });
         } else {
           const dataUrl = await new Promise((res) => {
             const r = new FileReader();
             r.onload = () => res(r.result || '');
-            r.onerror = () => res('');
             r.readAsDataURL(f);
           });
-          let textPreview = '';
-          if (isTextLikeFile(f)) {
-            textPreview = (await f.text().catch(() => '')).slice(0, APP_CONFIG.MAX_TEXT_EXTRACT_CHARS);
-          }
-          pendingFiles.push({
-            name: f.name,
-            type: f.type || 'application/octet-stream',
-            dataUrl,
-            base64Data: (dataUrl.split(',')[1] || ''),
-            textPreview
-          });
+          pendingFiles.push({ name: f.name, type: f.type || 'application/octet-stream', dataUrl, base64Data: dataUrl.split(',')[1] || '' });
         }
       }
-      fileInput.value = '';
+      el.fileInput.value = '';
       renderPendingAttachments();
     };
 
-    // Share Code Modal
-    shareChatBtn.onclick = () => {
+    // Share modal
+    el.shareChatBtn.onclick = () => {
       const chat = getActiveChat();
       try {
-        const exportChat = {
-          version: 1,
-          title: String(chat.title || '無題のチャット').slice(0, 80),
-          updatedAt: Number(chat.updatedAt) || Date.now(),
-          messages: (chat.messages || []).slice(-100).map((m) => ({
-            id: String(m.id || ''),
-            role: m.role === 'model' ? 'assistant' : m.role,
-            text: String(m.text || '').slice(0, 50000),
-            hasError: Boolean(m.hasError)
-          })).filter((m) => m.role === 'user' || m.role === 'assistant')
-        };
-        shareCodeOutput.value = encodeUtf8ToBase64(JSON.stringify(exportChat));
-      } catch (err) {
-        shareCodeOutput.value = '共有コードの生成に失敗しました: ' + err.message;
-      }
-      importShareCodeInput.value = '';
-      openModalWithFocus(shareModal, copyShareCodeBtn);
-    };
-
-    function closeShareModal() { closeModalWithFocus(shareModal); }
-    closeShareModalBtn.onclick = closeShareModal;
-    shareModal.onclick = (e) => { if (e.target === shareModal) closeShareModal(); };
-
-    copyShareCodeBtn.onclick = async () => {
-      if (!shareCodeOutput.value) return;
-      try {
-        await navigator.clipboard.writeText(shareCodeOutput.value);
-        copyShareCodeBtn.textContent = 'コピー完了';
-        setTimeout(() => { copyShareCodeBtn.textContent = 'コードをコピー'; }, 1800);
+        el.shareCodeOutput.value = encodeSharePayload(chat);
       } catch {
-        showToast('コピーに失敗しました。', true);
+        el.shareCodeOutput.value = '';
+        showToast('共有コードの生成に失敗しました', true);
+      }
+      el.importShareCodeInput.value = '';
+      openDialog(el.shareModal);
+    };
+    el.closeShareModalBtn.onclick = () => closeDialog(el.shareModal);
+    el.shareModal.onclick = (e) => { if (e.target === el.shareModal) closeDialog(el.shareModal); };
+    el.copyShareCodeBtn.onclick = async () => {
+      if (!el.shareCodeOutput.value) return;
+      const ok = await copyToClipboard(el.shareCodeOutput.value, '共有コードをコピーしました');
+      if (ok) {
+        el.copyShareCodeBtn.textContent = 'コピー完了';
+        setTimeout(() => { el.copyShareCodeBtn.textContent = 'コードをコピー'; }, 1800);
       }
     };
-
-    applyShareCodeBtn.onclick = () => {
-      const code = importShareCodeInput.value.trim();
-      if (!code) {
-        showToast('共有コードを入力してください。', true);
-        return;
-      }
-      if (code.length > APP_CONFIG.MAX_SHARE_CODE_CHARS) {
-        showToast('共有コードが大きすぎます。', true);
-        return;
-      }
+    el.applyShareCodeBtn.onclick = () => {
+      const code = el.importShareCodeInput.value.trim();
+      if (!code) { showToast('共有コードを入力してください', true); return; }
       try {
-        const jsonStr = decodeBase64ToUtf8(code);
-        const imported = JSON.parse(jsonStr);
-        if (!imported || typeof imported !== 'object' || !Array.isArray(imported.messages)) {
-          throw new Error('無効なフォーマットです。');
-        }
-        const sanitizedMessages = imported.messages
-          .slice(0, 100)
-          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
-          .map((m, idx) => ({
-            id: 'm_' + Date.now() + '_' + idx,
-            role: m.role,
-            text: m.text.slice(0, 50000),
-            hasError: Boolean(m.hasError),
-            isImageGenRequest: false
-          }));
-
-        const importedChat = {
-          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title: typeof imported.title === 'string' && imported.title.trim() ? imported.title.trim().slice(0, 80) : 'インポートしたトーク',
-          updatedAt: Date.now(),
-          messages: sanitizedMessages
-        };
-
+        const importedChat = decodeSharePayload(code);
         chats.unshift(importedChat);
         activeChatId = importedChat.id;
         saveChats();
         renderSidebar();
         renderMessages(true);
-        showToast(`トーク「${importedChat.title}」をインポートしました。`);
-        closeShareModal();
+        showToast(`「${importedChat.title}」をインポートしました`);
+        closeDialog(el.shareModal);
       } catch {
-        showToast('共有コードの読み込みに失敗しました。正しいコードか確認してください。', true);
+        showToast('共有コードの形式が正しくありません', true);
       }
     };
 
-    // Settings Modal
-    populateModelSelect();
+    // Settings modal
+    function initModelSelectOptions() {
+      el.modelSelect.innerHTML = '';
+      APP_CONFIG.MODELS.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.value;
+        opt.textContent = m.label;
+        el.modelSelect.appendChild(opt);
+      });
+    }
 
-    openSettingsBtn.onclick = () => {
-      apiKeyInput.value = settings.apiKey || '';
-      const matchingOpt = Array.from(modelSelect.options).some((opt) => opt.value === settings.model);
+    el.openSettingsBtn.onclick = () => {
+      el.apiKeyInput.value = settings.apiKey || '';
+      const matchingOpt = Array.from(el.modelSelect.options).some(opt => opt.value === settings.model);
       if (matchingOpt && settings.model !== 'custom') {
-        modelSelect.value = settings.model;
-        customModelInput.value = '';
-        customModelInput.style.display = 'none';
+        el.modelSelect.value = settings.model;
+        el.customModelInput.value = '';
+        el.customModelInput.style.display = 'none';
       } else {
-        modelSelect.value = 'custom';
-        customModelInput.value = settings.model || '';
-        customModelInput.style.display = 'block';
+        el.modelSelect.value = 'custom';
+        el.customModelInput.value = settings.model || '';
+        el.customModelInput.style.display = 'block';
       }
-      imageModelInput.value = settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL;
-      contextLimitSelect.value = settings.contextLimit || '20';
-      systemPromptInput.value = settings.systemPrompt || '';
-      themeSelect.value = settings.theme || 'light';
-      openModalWithFocus(settingsModal, apiKeyInput);
+      el.imageModelInput.value = settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL;
+      el.contextLimitSelect.value = settings.contextLimit || '20';
+      el.systemPromptInput.value = settings.systemPrompt || '';
+      el.themeSelect.value = settings.theme || 'light';
+      openDialog(el.settingsModal);
     };
 
-    modelSelect.onchange = () => { customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none'; };
+    el.modelSelect.onchange = () => {
+      el.customModelInput.style.display = el.modelSelect.value === 'custom' ? 'block' : 'none';
+    };
+    el.closeSettingsBtn.onclick = () => closeDialog(el.settingsModal);
+    el.cancelSettingsBtn.onclick = () => closeDialog(el.settingsModal);
+    el.settingsModal.onclick = (e) => { if (e.target === el.settingsModal) closeDialog(el.settingsModal); };
 
-    function closeSettings() { closeModalWithFocus(settingsModal); }
-    closeSettingsBtn.onclick = closeSettings;
-    cancelSettingsBtn.onclick = closeSettings;
-    settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
-
-    saveSettingsBtn.onclick = () => {
-      settings.apiKey = apiKeyInput.value.trim();
-      settings.model = modelSelect.value === 'custom' ? (customModelInput.value.trim() || APP_CONFIG.DEFAULT_TEXT_MODEL) : modelSelect.value;
-      settings.customModel = customModelInput.value.trim();
-      settings.imageModel = imageModelInput.value.trim() || APP_CONFIG.DEFAULT_IMAGE_MODEL;
-      settings.contextLimit = contextLimitSelect.value;
-      settings.systemPrompt = systemPromptInput.value;
-      settings.theme = themeSelect.value;
+    el.saveSettingsBtn.onclick = () => {
+      settings.apiKey = el.apiKeyInput.value.trim();
+      settings.model = el.modelSelect.value === 'custom' ? (el.customModelInput.value.trim() || 'gemini-3.5-flash') : el.modelSelect.value;
+      settings.customModel = el.customModelInput.value.trim();
+      settings.imageModel = el.imageModelInput.value.trim() || APP_CONFIG.DEFAULT_IMAGE_MODEL;
+      settings.contextLimit = el.contextLimitSelect.value;
+      settings.systemPrompt = el.systemPromptInput.value;
+      settings.theme = el.themeSelect.value;
       saveSettingsToStorage();
       applyThemeAndBadge();
-      closeSettings();
-      showToast('設定を保存しました。');
+      showToast('設定を保存しました');
+      closeDialog(el.settingsModal);
     };
 
-    clearAllChatsBtn.onclick = async () => {
-      const ok = await openActionModal({
+    el.clearAllChatsBtn.onclick = async () => {
+      const ok = await openActionDialog({
         title: '全トークの削除',
-        message: '全トーク履歴と保存メディアを削除しますか？この操作は取り消せません。',
-        confirmText: '全削除',
+        message: 'すべてのトーク履歴と保存メディアを削除しますか？',
+        confirmLabel: '全削除',
         danger: true
       });
       if (!ok) return;
@@ -2238,23 +2121,29 @@
       activeChatId = null;
       localStorage.removeItem(STORAGE_KEYS.CHATS);
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
-      await clearAllMediaItems();
+      await clearAllMediaItems().catch(() => showToast('メディアDBの初期化に失敗しました', true));
       createChat(true);
-      closeSettings();
-      showToast('全トーク履歴を削除しました。');
+      closeDialog(el.settingsModal);
     };
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (actionModal.classList.contains('open')) actionModalCancelBtn.click();
-      else if (shareModal.classList.contains('open')) closeShareModal();
-      else if (settingsModal.classList.contains('open')) closeSettings();
+      if (el.actionModal.classList.contains('open')) el.cancelActionModalBtn.click();
+      else if (el.shareModal.classList.contains('open')) closeDialog(el.shareModal);
+      else if (el.settingsModal.classList.contains('open')) closeDialog(el.settingsModal);
     });
 
-    if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
+    // Init
+    initModelSelectOptions();
+    if (window.innerWidth <= 768) el.sidebar.classList.add('collapsed');
     applyThemeAndBadge();
     if (chats.length === 0) createChat(true);
-    else { renderSidebar(); renderMessages(true); hydrateChatsMedia(); }
+    else {
+      saveChats();
+      renderSidebar();
+      renderMessages(true);
+      hydrateChatsMedia().catch(() => showToast('一部メディアの復元に失敗しました', true));
+    }
   </script>
 </body>
 </html>
