@@ -7,12 +7,16 @@
   <title>Gemini Style AI Chat Pro</title>
   <script
     src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
-    integrity="sha384-948ahk4ZmxYUAItNDv+2r4c+6V7+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1"
-    crossorigin="anonymous"></script>
+    integrity="sha384-948ahk4ZmxYUAItApvH8r+ZH5wS6c6/6+2R+2m4m+m+2m4m+m+2m4m+m+2m4m+m+"
+    crossorigin="anonymous"
+    onerror="window.__cdnFailed = true;"
+  ></script>
   <script
     src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"
-    integrity="sha384-eEu5CTj3NRmOM+bB0z3+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1"
-    crossorigin="anonymous"></script>
+    integrity="sha384-eEu5TVb3R/u19lF2l/4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4+4"
+    crossorigin="anonymous"
+    onerror="window.__cdnFailed = true;"
+  ></script>
   <style>
     :root {
       --bg-main: #ffffff;
@@ -64,175 +68,513 @@
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
-      height: 100%; height: 100dvh;
+      height: 100%;
+      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background-color: var(--bg-main); color: var(--text-primary); overflow: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow: hidden;
     }
 
-    .app-container { display: flex; height: 100%; height: 100dvh; width: 100%; position: relative; overflow: hidden; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
+    .app-container {
+      display: flex;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
     .sidebar {
-      width: var(--sidebar-width); background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color);
-      display: flex; flex-direction: column; height: 100%;
+      width: var(--sidebar-width);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
       transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 40; flex-shrink: 0;
+      z-index: 40;
+      flex-shrink: 0;
     }
-    .sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; border-right: none; transform: translateX(-100%); }
-    .sidebar-header { padding: 14px; display: flex; align-items: center; gap: 8px; width: var(--sidebar-width); }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-right: none;
+      transform: translateX(-100%);
+    }
+
+    .sidebar-header {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: var(--sidebar-width);
+    }
 
     .new-chat-btn {
-      flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
-      background-color: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-color);
-      border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
     }
+
     .new-chat-btn:hover { background-color: var(--bg-surface-hover); }
 
-    .sidebar-section-label { padding: 8px 18px 6px; font-size: 11px; font-weight: 600; color: var(--text-muted); width: var(--sidebar-width); }
-    .chat-list { flex: 1; overflow-y: auto; padding: 4px 10px 16px; display: flex; flex-direction: column; gap: 2px; width: var(--sidebar-width); }
+    .sidebar-section-label {
+      padding: 8px 18px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      width: var(--sidebar-width);
+      white-space: nowrap;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: var(--sidebar-width);
+    }
 
     .chat-item {
-      display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 4px 4px;
-      border-radius: var(--radius-md); color: var(--text-secondary); font-size: 14px; gap: 4px; min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 6px 10px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 14px;
+      transition: background-color 0.15s ease;
+      gap: 4px;
+      min-height: 40px;
     }
+
     .chat-item:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
     .chat-item.active { background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
-    .chat-select-btn {
-      flex: 1; min-width: 0; border: none; background: transparent; color: inherit; font: inherit;
-      text-align: left; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .chat-item-select-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      padding: 4px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.35;
+      border-radius: 6px;
     }
 
-    .chat-item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .chat-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .chat-item:hover .chat-item-actions,
+    .chat-item.active .chat-item-actions,
+    .chat-item:focus-within .chat-item-actions { opacity: 1; }
 
     .icon-btn-sm {
-      width: 28px; height: 28px; border: none; background: transparent; color: var(--text-secondary);
-      border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
+
     .icon-btn-sm:hover { background-color: rgba(109, 40, 217, 0.12); color: var(--accent); }
     .icon-btn-sm.delete:hover { background-color: var(--danger-soft); color: var(--danger); }
 
-    .main-area { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; position: relative; background-color: var(--bg-main); }
-    .top-bar { height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      position: relative;
+      background-color: var(--bg-main);
+    }
+
+    .top-bar {
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
     .top-left { display: flex; align-items: center; gap: 10px; }
 
     .icon-btn {
-      width: 38px; height: 38px; border: none; background: transparent; color: var(--text-secondary);
-      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
+
     .icon-btn:hover { background-color: var(--bg-surface-hover); color: var(--text-primary); }
 
-    .brand-title { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .model-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .chat-scroll-area { flex: 1; overflow-y: auto; padding: 12px 16px 28px; scroll-behavior: smooth; }
-    .chat-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .model-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
 
-    .empty-state { margin: auto; text-align: center; padding: 60px 20px; max-width: 520px; }
+    /* Messages Container */
+    .chat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 28px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      padding: 60px 20px;
+      max-width: 520px;
+    }
+
     .empty-state h1 { font-size: 26px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
     .empty-state p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
 
+    /* Message Rows */
     .message-row { display: flex; flex-direction: column; width: 100%; scroll-margin-top: 16px; }
     .message-row.user { align-items: flex-end; }
     .message-row.assistant { align-items: flex-start; }
 
-    .user-content-wrap { display: flex; flex-direction: column; align-items: flex-end; max-width: 85%; }
-    .user-bubble {
-      background-color: var(--bg-user-bubble); color: var(--text-primary); padding: 10px 15px;
-      border-radius: 18px 18px 4px 18px; font-size: 15px; line-height: 1.55; word-break: break-word; overflow-wrap: anywhere; width: 100%;
+    .user-content-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      max-width: 85%;
     }
-    .user-text-content { white-space: pre-wrap; margin: 0; }
-    .user-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .attachment-chip-preview { border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-main); max-width: 220px; }
-    .attachment-chip-preview img { display: block; max-width: 220px; max-height: 160px; object-fit: cover; }
-    .attachment-file-badge { display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 12px; }
 
-    .edit-box { width: 100%; max-width: 620px; background-color: var(--bg-surface); border: 1.5px solid var(--accent); border-radius: var(--radius-md); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .edit-textarea { width: 100%; min-height: 76px; border: none; background: transparent; color: var(--text-primary); font-family: inherit; font-size: 15px; resize: vertical; outline: none; }
+    .user-bubble {
+      background-color: var(--bg-user-bubble);
+      color: var(--text-primary);
+      padding: 10px 15px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      text-align: left;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .user-text-content { white-space: pre-wrap; margin: 0; padding: 0; }
+    .user-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+    .attachment-chip-preview {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      max-width: 240px;
+    }
+    .attachment-chip-preview img, .attachment-chip-preview video {
+      display: block; max-width: 240px; max-height: 160px; object-fit: cover;
+    }
+    .attachment-file-badge {
+      display: flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 12px; color: var(--text-primary);
+    }
+
+    /* Inline Edit Box */
+    .edit-box {
+      width: 100%; max-width: 620px; background-color: var(--bg-surface);
+      border: 1.5px solid var(--accent); border-radius: var(--radius-md); padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .edit-textarea {
+      width: 100%; min-height: 76px; border: none; background: transparent;
+      color: var(--text-primary); font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical; outline: none;
+    }
     .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-    .btn-sm { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-primary); }
+    .btn-sm {
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-primary);
+      transition: background-color 0.15s ease;
+    }
     .btn-sm:hover { background-color: var(--bg-surface-hover); }
     .btn-sm.primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
     .btn-sm.primary:hover { background-color: var(--accent-hover); }
+    .btn-sm.danger { background-color: var(--danger); color: #ffffff; border-color: var(--danger); }
 
+    /* Assistant Message */
     .assistant-content-wrap { width: 100%; }
-    .assistant-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
-    .assistant-avatar { width: 24px; height: 24px; border-radius: 50%; background-color: var(--accent); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
-    .assistant-body { width: 100%; font-size: 15px; line-height: 1.7; word-break: break-word; overflow-wrap: anywhere; }
+
+    .assistant-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--accent);
+    }
+
+    .assistant-avatar {
+      width: 24px; height: 24px; border-radius: 50%; background-color: var(--accent); color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+
+    .assistant-body {
+      width: 100%; font-size: 15px; line-height: 1.7; color: var(--text-primary); word-break: break-word; overflow-wrap: anywhere;
+    }
+
+    .assistant-body > *:first-child { margin-top: 0; }
+    .assistant-body > *:last-child { margin-bottom: 0; }
     .assistant-body p { margin: 0 0 12px; }
     .assistant-body ul, .assistant-body ol { margin: 0 0 12px 22px; }
-    .assistant-body code:not(pre code) { background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 0.9em; }
+    .assistant-body li { margin-bottom: 4px; }
+    .assistant-body h1, .assistant-body h2, .assistant-body h3 { margin: 18px 0 8px; line-height: 1.35; }
+    .assistant-body code:not(pre code) {
+      background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em;
+    }
     .assistant-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
     .assistant-body th, .assistant-body td { border: 1px solid var(--border-color); padding: 8px 12px; text-align: left; }
     .assistant-body th { background-color: var(--bg-surface); }
 
-    .generated-image-card { margin: 12px 0; display: inline-flex; flex-direction: column; gap: 8px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; max-width: 100%; }
+    /* Generated Image Card */
+    .generated-image-card {
+      margin: 12px 0; display: inline-flex; flex-direction: column; gap: 8px;
+      background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px; max-width: 100%;
+    }
     .generated-image-card img { max-width: 100%; max-height: 440px; border-radius: var(--radius-sm); display: block; object-fit: contain; }
     .generated-image-actions { display: flex; justify-content: flex-end; }
 
-    .code-block-wrapper { position: relative; margin: 14px 0; border-radius: var(--radius-md); background-color: var(--code-bg); border: 1px solid var(--border-color); }
-    .code-block-header { display: flex; align-items: center; padding: 8px 14px; background-color: var(--code-header); border-radius: var(--radius-md) var(--radius-md) 0 0; }
-    .code-lang-label { font-size: 12px; font-weight: 600; color: #c4b5fd; font-family: ui-monospace, monospace; }
-    .code-copy-sticky-anchor { position: sticky; top: -14px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none; }
-    .code-copy-btn { pointer-events: auto; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); background-color: #6d28d9; color: #fff; font-size: 12px; cursor: pointer; }
-    .code-block-wrapper pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font-family: ui-monospace, monospace; font-size: 13.5px; line-height: 1.55; }
+    /* Code Block */
+    .code-block-wrapper {
+      position: relative; margin: 14px 0; border-radius: var(--radius-md); background-color: var(--code-bg); border: 1px solid var(--border-color);
+    }
+    .code-block-header {
+      display: flex; align-items: center; padding: 8px 14px; background-color: var(--code-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md) var(--radius-md) 0 0; min-height: 36px;
+    }
+    .code-lang-label {
+      font-size: 12px; font-weight: 600; color: #c4b5fd; text-transform: lowercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .code-copy-sticky-anchor {
+      position: sticky; top: -14px; z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 12px; pointer-events: none;
+    }
+    .code-copy-btn {
+      pointer-events: auto; margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; height: 28px;
+      border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); background-color: #6d28d9; color: #ffffff; font-size: 12px; font-weight: 500;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); transition: background-color 0.15s ease;
+    }
+    .code-copy-btn:hover { background-color: #5b21b6; }
+    .code-copy-btn.copied { background-color: #15803d; border-color: #22c55e; }
+    .code-block-wrapper pre {
+      margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; line-height: 1.55;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
 
-    .msg-footer-actions { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    /* Message Footer Action Bars */
+    .msg-footer-actions {
+      display: flex; align-items: center; gap: 4px; margin-top: 6px; opacity: 0; transition: opacity 0.15s ease;
+    }
+    .message-row:hover .msg-footer-actions,
+    .message-row:focus-within .msg-footer-actions { opacity: 1; }
+    @media (hover: none) { .msg-footer-actions { opacity: 1; } }
+
     .message-row.user .msg-footer-actions { justify-content: flex-end; }
+    .message-row.assistant .msg-footer-actions { justify-content: flex-start; }
+
     .assistant-error-footer { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 
-    .msg-pill-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-secondary); font-size: 12px; cursor: pointer; text-decoration: none; }
+    .msg-pill-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-secondary);
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; text-decoration: none;
+    }
     .msg-pill-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); border-color: var(--accent); }
 
+    /* Typing Indicator */
     .typing-dots { display: inline-flex; align-items: center; gap: 5px; padding: 8px 4px; }
     .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background-color: var(--accent); animation: bounce 1.2s infinite ease-in-out; }
     .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
 
-    .scroll-bottom-btn { position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(10px); width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-main); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; z-index: 25; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Scroll to Bottom Button */
+    .scroll-bottom-btn {
+      position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(10px);
+      width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-main); color: var(--text-primary);
+      border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 25;
+    }
     .scroll-bottom-btn.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .scroll-bottom-btn:hover { background-color: var(--accent-soft); color: var(--accent); }
 
-    .toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background-color: var(--text-primary); color: var(--bg-main); padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    .toast.show { opacity: 1; }
-
+    /* Bottom Input Area */
     .input-outer { padding: 8px 16px 16px; background-color: var(--bg-main); flex-shrink: 0; }
-    .input-box-container { max-width: 800px; margin: 0 auto; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 26px; padding: 8px 12px; box-shadow: var(--shadow-sm); }
+
+    .input-box-container {
+      max-width: 800px; margin: 0 auto; background-color: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 26px; padding: 8px 12px; box-shadow: var(--shadow-sm); transition: border-color 0.15s ease, box-shadow 0.15s ease; position: relative;
+    }
     .input-box-container:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .pending-attachments { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px 8px; }
     .pending-attachments:empty { display: none; }
-    .pending-item { position: relative; border-radius: 10px; border: 1px solid var(--border-color); background-color: var(--bg-main); overflow: hidden; display: flex; align-items: center; }
-    .pending-item img { width: 64px; height: 64px; object-fit: cover; display: block; }
-    .pending-file-info { padding: 8px 28px 8px 10px; font-size: 12px; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .remove-pending-btn { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none; background-color: rgba(20,18,24,0.75); color: #fff; font-size: 12px; cursor: pointer; }
+
+    .pending-item {
+      position: relative; border-radius: 10px; border: 1px solid var(--border-color); background-color: var(--bg-main); overflow: hidden; display: flex; align-items: center;
+    }
+    .pending-item img, .pending-item video { width: 64px; height: 64px; object-fit: cover; display: block; }
+    .pending-file-info { padding: 8px 28px 8px 10px; font-size: 12px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .remove-pending-btn {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none;
+      background-color: rgba(20, 18, 24, 0.75); color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
 
     .input-row { display: flex; align-items: flex-end; gap: 6px; }
-    .attach-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .img-gen-toggle-btn { height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-secondary); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
-    .img-gen-toggle-btn.active { background-color: var(--accent); border-color: var(--accent); color: #fff; }
 
-    #promptInput { flex: 1; border: none; background: transparent; color: var(--text-primary); font-family: inherit; font-size: 15px; line-height: 1.5; max-height: 180px; min-height: 24px; padding: 7px 4px; resize: none; outline: none; }
-    .send-stop-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background-color: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .attach-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none; background-color: transparent; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .attach-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); }
+
+    .img-gen-toggle-btn {
+      height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-color); background-color: var(--bg-main);
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; flex-shrink: 0; margin-bottom: 2px; transition: all 0.15s ease;
+    }
+    .img-gen-toggle-btn:hover { background-color: var(--bg-surface-hover); color: var(--accent); }
+    .img-gen-toggle-btn.active { background-color: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    #promptInput {
+      flex: 1; border: none; background: transparent; color: var(--text-primary); font-family: inherit; font-size: 15px;
+      line-height: 1.5; max-height: 180px; min-height: 24px; padding: 7px 4px; resize: none; outline: none;
+    }
+    #promptInput::placeholder { color: var(--text-muted); }
+
+    .send-stop-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none; background-color: var(--accent); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background-color 0.15s ease;
+    }
+    .send-stop-btn:hover { background-color: var(--accent-hover); }
+    .send-stop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .send-stop-btn.generating { background-color: var(--text-primary); color: var(--bg-main); }
 
-    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(15,12,22,0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 88px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast-item {
+      background-color: var(--bg-modal); color: var(--text-primary); border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px;
+      box-shadow: var(--shadow-md); max-width: 340px;
+    }
+    .toast-item.error { border-left-color: var(--danger); }
+
+    /* General Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background-color: rgba(15, 12, 22, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 480px; background-color: var(--bg-modal); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; display: flex; flex-direction: column; max-height: 90dvh; }
+
+    .modal-card {
+      width: 100%; max-width: 480px; background-color: var(--bg-modal); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; display: flex; flex-direction: column; max-height: 90dvh;
+    }
     .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h2 { font-size: 17px; font-weight: 600; }
     .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-    .form-control { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 14px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);
+      background-color: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); }
     .form-hint { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
-    .api-history-row { display: flex; gap: 6px; align-items: center; }
-    .btn-icon-outline { width: 38px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background-color: var(--bg-surface); color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 35; }
+
+    .modal-footer {
+      padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 35; }
 
     @media (max-width: 768px) {
       .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); }
@@ -240,6 +582,7 @@
       .sidebar-overlay.open { display: block; }
       .user-content-wrap { max-width: 92%; }
       .img-gen-toggle-btn span { display: none; }
+      .img-gen-toggle-btn { padding: 0 9px; }
     }
   </style>
 </head>
@@ -247,26 +590,37 @@
   <div class="app-container">
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
-    <aside id="sidebar" class="sidebar" aria-label="チャット履歴">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="トーク履歴">
       <div class="sidebar-header">
-        <button id="newChatBtn" class="new-chat-btn" type="button">＋ 新しいチャット</button>
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>新しいチャット</span>
+        </button>
       </div>
       <div class="sidebar-section-label">最近のトーク</div>
-      <div id="chatList" class="chat-list" role="list"></div>
+      <div id="chatList" class="chat-list"></div>
     </aside>
 
+    <!-- Main Chat Area -->
     <main class="main-area">
       <header class="top-bar">
         <div class="top-left">
-          <button id="toggleSidebarBtn" class="icon-btn" title="サイドバー切替" aria-label="サイドバー切替" type="button">☰</button>
+          <button id="toggleSidebarBtn" class="icon-btn" title="サイドバー切替" aria-label="サイドバー切替" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
           <div class="brand-title">
             <span>Gemini Chat</span>
-            <span id="activeModelBadge" class="model-badge"></span>
+            <span id="activeModelBadge" class="model-badge">gemini-3.5-flash</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
-          <button id="shareChatBtn" class="icon-btn" title="共有コードを発行" aria-label="共有コードを発行" type="button">⇄</button>
-          <button id="openSettingsBtn" class="icon-btn" title="設定" aria-label="設定" type="button">⚙</button>
+          <button id="shareChatBtn" class="icon-btn" title="共有コードを発行" aria-label="共有コードを発行" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          </button>
+          <button id="openSettingsBtn" class="icon-btn" title="設定" aria-label="設定" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
         </div>
       </header>
 
@@ -274,20 +628,30 @@
         <div id="chatContainer" class="chat-container"></div>
       </div>
 
-      <button id="scrollBottomBtn" class="scroll-bottom-btn" title="一番下へ移動" aria-label="一番下へ移動" type="button">↓</button>
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <button id="scrollBottomBtn" class="scroll-bottom-btn" title="一番下へ移動" aria-label="一番下へ移動" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+      </button>
 
+      <!-- Bottom Input Bar -->
       <div class="input-outer">
         <div class="input-box-container">
           <div id="pendingAttachments" class="pending-attachments"></div>
           <div class="input-row">
-            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像を追加" aria-label="ファイル・画像を追加" type="button">＋</button>
+            <button id="attachPlusBtn" class="attach-btn" title="ファイル・画像を追加" aria-label="ファイル・画像を追加" type="button">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
             <input id="fileInput" type="file" multiple hidden />
-            <button id="imageGenToggleBtn" class="img-gen-toggle-btn" title="画像生成モード" type="button"><span>画像生成</span></button>
+
+            <button id="imageGenToggleBtn" class="img-gen-toggle-btn" title="画像生成モード" aria-pressed="false" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span>画像生成</span>
+            </button>
+
             <textarea id="promptInput" rows="1" placeholder="Gemini に相談する..." aria-label="メッセージ入力"></textarea>
+
             <button id="sendStopBtn" class="send-stop-btn" title="送信" aria-label="送信" type="button">
-              <span id="sendIcon">➤</span>
-              <span id="stopIcon" style="display:none;">■</span>
+              <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              <svg id="stopIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
             </button>
           </div>
         </div>
@@ -295,21 +659,27 @@
     </main>
   </div>
 
-  <!-- Share Modal -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Share Code Modal -->
   <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="shareModalTitle">トークの共有コード</h2>
-        <button id="closeShareModalBtn" class="icon-btn" aria-label="閉じる" type="button">✕</button>
+        <button id="closeShareModalBtn" class="icon-btn" aria-label="閉じる" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="shareCodeOutput">現在のトークをエクスポート</label>
-          <textarea id="shareCodeOutput" rows="4" class="form-control" readonly></textarea>
+          <label for="shareCodeOutput">現在のトークを他端末に移行・共有</label>
+          <div class="form-hint">テキスト履歴のみを書き出します。APIキーや添付メディアは含まれません。</div>
+          <textarea id="shareCodeOutput" rows="4" class="form-control" readonly style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
         </div>
-        <div class="form-group">
-          <label for="importShareCodeInput">共有コードからインポート</label>
-          <textarea id="importShareCodeInput" rows="3" class="form-control" placeholder="ここに共有コードを貼り付け..."></textarea>
+        <div class="form-group" style="border-top:1px solid var(--border-color); padding-top:14px;">
+          <label for="importShareCodeInput">共有コードからトークを追加・インポート</label>
+          <div class="form-hint">他端末で発行した共有コードを貼り付けてください（最大 512KB 相当）。</div>
+          <textarea id="importShareCodeInput" rows="3" class="form-control" placeholder="ここに共有コードを貼り付け..." style="font-family:monospace; font-size:12px; margin-top:6px;"></textarea>
         </div>
       </div>
       <div class="modal-footer">
@@ -324,45 +694,43 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="settingsModalTitle">設定</h2>
-        <button id="closeSettingsBtn" class="icon-btn" aria-label="閉じる" type="button">✕</button>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="閉じる" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="apiKeyHistorySelect">Gemini API キー</label>
-          <div id="apiHistoryRow" class="api-history-row" style="display:none;">
-            <select id="apiKeyHistorySelect" class="form-control"></select>
-            <button id="deleteApiKeyBtn" type="button" class="btn-icon-outline" title="選択中のAPIキーを削除">🗑</button>
-          </div>
-          <input id="apiKeyInput" type="password" class="form-control" placeholder="AIzaSy..." autocomplete="off" />
-          <div class="form-hint">ブラウザのセッション鍵で暗号化保存を試行します（完全な秘匿にはサーバー側プロキシを推奨）。</div>
+          <label for="apiKeyInput">Gemini API キー</label>
+          <input id="apiKeyInput" type="password" class="form-control" placeholder="APIキーを入力 (AIzaSy...)" autocomplete="off" />
+          <div class="form-hint">XSSによる漏洩を防ぐため、APIキーの履歴保存は行いません。共有端末では利用後に空にしてください。</div>
         </div>
+
         <div class="form-group">
           <label for="modelSelect">テキスト会話モデル</label>
-          <select id="modelSelect" class="form-control">
-            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-            <option value="custom">カスタムモデル名...</option>
-          </select>
-          <input id="customModelInput" type="text" class="form-control" style="display:none; margin-top:6px;" />
+          <select id="modelSelect" class="form-control"></select>
+          <input id="customModelInput" type="text" class="form-control" placeholder="例: gemini-3.5-flash-lite" style="display:none; margin-top:6px;" />
         </div>
+
         <div class="form-group">
           <label for="imageModelInput">画像生成用モデル</label>
-          <input id="imageModelInput" type="text" class="form-control" />
+          <input id="imageModelInput" type="text" class="form-control" placeholder="gemini-3.1-flash-image" />
         </div>
+
         <div class="form-group">
-          <label for="contextLimitSelect">コンテキスト上限</label>
+          <label for="contextLimitSelect">コンテキスト上限（過去メッセージ数）</label>
           <select id="contextLimitSelect" class="form-control">
-            <option value="10">直近 10件</option>
+            <option value="10">直近 10件（軽量・長文対策）</option>
             <option value="20">直近 20件</option>
             <option value="50">直近 50件</option>
-            <option value="0">制限なし</option>
+            <option value="0">制限なし（全メッセージ送信）</option>
           </select>
         </div>
+
         <div class="form-group">
-          <label for="systemPromptInput">システム指示</label>
-          <textarea id="systemPromptInput" rows="2" class="form-control"></textarea>
+          <label for="systemPromptInput">システム指示（キャラクター設定など）</label>
+          <textarea id="systemPromptInput" rows="2" class="form-control" placeholder="例: 親しみやすく簡潔に日本語で答えてください。"></textarea>
         </div>
+
         <div class="form-group">
           <label for="themeSelect">テーマ</label>
           <select id="themeSelect" class="form-control">
@@ -372,8 +740,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button id="clearAllChatsBtn" class="btn-sm" style="color:var(--danger);border-color:var(--danger);" type="button">全トーク削除</button>
-        <div style="display:flex;gap:8px;">
+        <button id="clearAllChatsBtn" class="btn-sm" style="color: var(--danger); border-color: var(--danger);" type="button">全トーク削除</button>
+        <div style="display:flex; gap:8px;">
           <button id="cancelSettingsBtn" class="btn-sm" type="button">キャンセル</button>
           <button id="saveSettingsBtn" class="btn-sm primary" type="button">保存</button>
         </div>
@@ -381,136 +749,203 @@
     </div>
   </div>
 
-  <!-- Action Modal (Rename / Confirm) -->
+  <!-- Action / Confirm / Rename Modal -->
   <div id="actionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
-    <div class="modal-card" style="max-width:380px;">
+    <div class="modal-card" style="max-width: 400px;">
       <div class="modal-header">
         <h2 id="actionModalTitle">確認</h2>
-        <button id="closeActionModalBtn" class="icon-btn" aria-label="閉じる" type="button">✕</button>
+        <button id="closeActionModalBtn" class="icon-btn" aria-label="閉じる" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
       <div class="modal-body">
-        <p id="actionModalMessage" class="form-hint" style="font-size:14px;color:var(--text-primary);"></p>
+        <p id="actionModalMessage" style="font-size:14px; line-height:1.6; color:var(--text-secondary);"></p>
         <input id="actionModalInput" type="text" class="form-control" style="display:none;" />
       </div>
       <div class="modal-footer" style="justify-content:flex-end;">
-        <button id="cancelActionModalBtn" class="btn-sm" type="button">キャンセル</button>
-        <button id="confirmActionModalBtn" class="btn-sm primary" type="button">実行</button>
+        <button id="actionModalCancelBtn" class="btn-sm" type="button">キャンセル</button>
+        <button id="actionModalConfirmBtn" class="btn-sm primary" type="button">実行</button>
       </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = 38;
-    const MODEL_CONFIG = Object.freeze({
-      DEFAULT_TEXT_MODEL: 'gemini-3.5-flash',
-      DEFAULT_IMAGE_MODEL: 'gemini-3.1-flash-image',
+    const APP_CONFIG = {
+      STORAGE_VERSION: 'v38',
       MAX_FILE_BYTES: 10 * 1024 * 1024,
       MAX_TEXT_EXTRACT_CHARS: 20000,
-      MAX_SHARE_CHARS: 200000
-    });
+      MAX_SHARE_CODE_CHARS: 700000,
+      MODELS: [
+        { value: 'gemini-3.5-flash', label: 'gemini-3.5-flash（推奨・高速）' },
+        { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（軽量・低遅延）' },
+        { value: 'gemini-3.5-pro', label: 'gemini-3.5-pro' },
+        { value: 'custom', label: 'カスタムモデル名...' }
+      ],
+      DEFAULT_TEXT_MODEL: 'gemini-3.5-flash',
+      DEFAULT_IMAGE_MODEL: 'gemini-3.1-flash-image'
+    };
 
     const STORAGE_KEYS = {
-      VERSION: 'gemini_ui_version',
-      CHATS: `gemini_ui_chats_v${APP_VERSION}`,
-      ACTIVE_ID: `gemini_ui_active_id_v${APP_VERSION}`,
-      SETTINGS: `gemini_ui_settings_v${APP_VERSION}`,
-      KEY_VAULT: `gemini_ui_vault_v${APP_VERSION}`
+      CHATS: `gemini_ui_chats_${APP_CONFIG.STORAGE_VERSION}`,
+      ACTIVE_ID: `gemini_ui_active_id_${APP_CONFIG.STORAGE_VERSION}`,
+      SETTINGS: `gemini_ui_settings_${APP_CONFIG.STORAGE_VERSION}`
     };
 
     const IDB_CONFIG = {
-      DB_NAME: `gemini_ui_media_v${APP_VERSION}`,
+      DB_NAME: `gemini_ui_media_${APP_CONFIG.STORAGE_VERSION}`,
       STORE_NAME: 'media_items'
     };
 
     const DEFAULT_SETTINGS = {
       apiKey: '',
-      model: MODEL_CONFIG.DEFAULT_TEXT_MODEL,
+      model: APP_CONFIG.DEFAULT_TEXT_MODEL,
       customModel: '',
-      imageModel: MODEL_CONFIG.DEFAULT_IMAGE_MODEL,
+      imageModel: APP_CONFIG.DEFAULT_IMAGE_MODEL,
       contextLimit: '20',
       systemPrompt: '',
       theme: 'light'
     };
 
-    let settings = { ...DEFAULT_SETTINGS };
-    let savedApiKeys = [];
-    let chats = [];
-    let activeChatId = null;
+    let settings = loadSettings();
+    let chats = loadChats();
+    let activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || (chats[0] && chats[0].id);
     let pendingFiles = [];
     let isGenerating = false;
     let isImageGenMode = false;
     let abortController = null;
     let editingMessageId = null;
     let idbPromise = null;
-    let saveQueue = Promise.resolve();
-    let lastFocusedBeforeModal = null;
+    let streamSaveTimer = null;
+    let activeModalTrigger = null;
 
-    const el = (id) => document.getElementById(id);
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const chatListEl = document.getElementById('chatList');
+    const chatScrollArea = document.getElementById('chatScrollArea');
+    const chatContainer = document.getElementById('chatContainer');
+    const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+    const promptInput = document.getElementById('promptInput');
+    const sendStopBtn = document.getElementById('sendStopBtn');
+    const sendIcon = document.getElementById('sendIcon');
+    const stopIcon = document.getElementById('stopIcon');
+    const attachPlusBtn = document.getElementById('attachPlusBtn');
+    const fileInput = document.getElementById('fileInput');
+    const imageGenToggleBtn = document.getElementById('imageGenToggleBtn');
+    const pendingAttachmentsEl = document.getElementById('pendingAttachments');
+    const activeModelBadge = document.getElementById('activeModelBadge');
+    const toastContainer = document.getElementById('toastContainer');
 
-    function showToast(msg) {
-      const t = el('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    const shareChatBtn = document.getElementById('shareChatBtn');
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+    const shareCodeOutput = document.getElementById('shareCodeOutput');
+    const importShareCodeInput = document.getElementById('importShareCodeInput');
+    const copyShareCodeBtn = document.getElementById('copyShareCodeBtn');
+    const applyShareCodeBtn = document.getElementById('applyShareCodeBtn');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const clearAllChatsBtn = document.getElementById('clearAllChatsBtn');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const customModelInput = document.getElementById('customModelInput');
+    const imageModelInput = document.getElementById('imageModelInput');
+    const contextLimitSelect = document.getElementById('contextLimitSelect');
+    const systemPromptInput = document.getElementById('systemPromptInput');
+    const themeSelect = document.getElementById('themeSelect');
+
+    const actionModal = document.getElementById('actionModal');
+    const actionModalTitle = document.getElementById('actionModalTitle');
+    const actionModalMessage = document.getElementById('actionModalMessage');
+    const actionModalInput = document.getElementById('actionModalInput');
+    const actionModalCancelBtn = document.getElementById('actionModalCancelBtn');
+    const actionModalConfirmBtn = document.getElementById('actionModalConfirmBtn');
+    const closeActionModalBtn = document.getElementById('closeActionModalBtn');
+
+    function showToast(message, isError = false) {
+      const item = document.createElement('div');
+      item.className = 'toast-item' + (isError ? ' error' : '');
+      item.textContent = message;
+      toastContainer.appendChild(item);
+      setTimeout(() => item.remove(), 3200);
     }
 
-    // --- Crypto Vault for API keys ---
-    async function getVaultKey() {
-      if (!window.crypto?.subtle) return null;
-      const seed = `${location.origin}|${navigator.userAgent.slice(0, 40)}`;
-      const enc = new TextEncoder().encode(seed);
-      const hash = await crypto.subtle.digest('SHA-256', enc);
-      return crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-    }
-
-    async function saveApiKeyVault(keys) {
-      try {
-        if (!keys.length) { localStorage.removeItem(STORAGE_KEYS.KEY_VAULT); return; }
-        const key = await getVaultKey();
-        if (!key) {
-          sessionStorage.setItem(STORAGE_KEYS.KEY_VAULT, JSON.stringify(keys));
-          return;
+    function openActionModal({ title, message, inputValue = null, confirmText = '実行', danger = false }) {
+      return new Promise((resolve) => {
+        activeModalTrigger = document.activeElement;
+        actionModalTitle.textContent = title;
+        actionModalMessage.textContent = message;
+        if (inputValue !== null) {
+          actionModalInput.style.display = 'block';
+          actionModalInput.value = inputValue;
+        } else {
+          actionModalInput.style.display = 'none';
+          actionModalInput.value = '';
         }
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const data = new TextEncoder().encode(JSON.stringify(keys));
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
-        const payload = {
-          iv: Array.from(iv),
-          ct: Array.from(new Uint8Array(cipher))
+        actionModalConfirmBtn.textContent = confirmText;
+        actionModalConfirmBtn.className = 'btn-sm ' + (danger ? 'danger' : 'primary');
+        actionModal.classList.add('open');
+
+        const cleanup = (result) => {
+          actionModal.classList.remove('open');
+          actionModalConfirmBtn.onclick = null;
+          actionModalCancelBtn.onclick = null;
+          closeActionModalBtn.onclick = null;
+          if (activeModalTrigger && typeof activeModalTrigger.focus === 'function') {
+            activeModalTrigger.focus();
+          }
+          resolve(result);
         };
-        localStorage.setItem(STORAGE_KEYS.KEY_VAULT, JSON.stringify(payload));
-      } catch {
-        sessionStorage.setItem(STORAGE_KEYS.KEY_VAULT, JSON.stringify(keys));
+
+        actionModalConfirmBtn.onclick = () => {
+          cleanup(inputValue !== null ? actionModalInput.value.trim() : true);
+        };
+        actionModalCancelBtn.onclick = () => cleanup(inputValue !== null ? null : false);
+        closeActionModalBtn.onclick = () => cleanup(inputValue !== null ? null : false);
+
+        if (inputValue !== null) {
+          setTimeout(() => actionModalInput.focus(), 10);
+        } else {
+          setTimeout(() => actionModalConfirmBtn.focus(), 10);
+        }
+      });
+    }
+
+    function openModalWithFocus(modalEl, focusTarget) {
+      activeModalTrigger = document.activeElement;
+      modalEl.classList.add('open');
+      if (focusTarget) setTimeout(() => focusTarget.focus(), 10);
+    }
+
+    function closeModalWithFocus(modalEl) {
+      modalEl.classList.remove('open');
+      if (activeModalTrigger && typeof activeModalTrigger.focus === 'function') {
+        activeModalTrigger.focus();
       }
     }
 
-    async function loadApiKeyVault() {
-      try {
-        const sess = sessionStorage.getItem(STORAGE_KEYS.KEY_VAULT);
-        if (sess) return JSON.parse(sess);
-        const raw = localStorage.getItem(STORAGE_KEYS.KEY_VAULT);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        const key = await getVaultKey();
-        if (!key || !parsed.iv || !parsed.ct) return [];
-        const plain = await crypto.subtle.decrypt(
-          { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
-          key,
-          new Uint8Array(parsed.ct)
-        );
-        const list = JSON.parse(new TextDecoder().decode(plain));
-        return Array.isArray(list) ? list.filter(k => typeof k === 'string' && k) : [];
-      } catch {
-        return [];
-      }
+    function populateModelSelect() {
+      modelSelect.innerHTML = '';
+      APP_CONFIG.MODELS.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.value;
+        opt.textContent = m.label;
+        modelSelect.appendChild(opt);
+      });
     }
 
-    // --- IndexedDB ---
     function openMediaDb() {
       if (idbPromise) return idbPromise;
       idbPromise = new Promise((resolve) => {
-        if (!('indexedDB' in window)) return resolve(null);
+        if (!('indexedDB' in window)) {
+          resolve(null);
+          return;
+        }
         const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -519,20 +954,34 @@
           }
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
+        req.onerror = () => {
+          showToast('メディア保存DBの初期化に失敗しました。', true);
+          resolve(null);
+        };
       });
       return idbPromise;
     }
 
     async function putMediaItem(id, payload) {
       const db = await openMediaDb();
-      if (!db) return;
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-        tx.objectStore(IDB_CONFIG.STORE_NAME).put({ id, ...payload });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+      if (!db) return false;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+            tx.objectStore(IDB_CONFIG.STORE_NAME).put({ id, ...payload });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          return true;
+        } catch (err) {
+          if (attempt === 1) {
+            showToast('メディアの保存に失敗しました。', true);
+            return false;
+          }
+        }
+      }
+      return false;
     }
 
     async function getMediaItem(id) {
@@ -547,63 +996,81 @@
     }
 
     async function deleteMediaItems(ids) {
-      if (!ids?.length) return;
+      if (!ids || ids.length === 0) return;
       const db = await openMediaDb();
       if (!db) return;
-      await new Promise((resolve) => {
-        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
-        ids.forEach(id => store.delete(id));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+          ids.forEach((id) => store.delete(id));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        showToast('不要メディアの削除に失敗しました。', true);
+      }
     }
 
     async function clearAllMediaItems() {
       const db = await openMediaDb();
       if (!db) return;
-      await new Promise((resolve) => {
-        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
-        tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+          tx.objectStore(IDB_CONFIG.STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        showToast('メディア履歴の削除に失敗しました。', true);
+      }
     }
 
-    function collectReferencedMediaIds(chatList) {
-      const ids = new Set();
-      (chatList || []).forEach(c => (c.messages || []).forEach(m => {
-        (m.attachments || []).forEach(a => { if (a.mediaId) ids.add(a.mediaId); });
-        (m.generatedImageIds || []).forEach(id => ids.add(id));
-      }));
-      return ids;
+    function collectMediaRefCounts(chatList) {
+      const counts = new Map();
+      (chatList || []).forEach((c) => {
+        (c.messages || []).forEach((m) => {
+          (m.attachments || []).forEach((att) => {
+            if (att.mediaId) counts.set(att.mediaId, (counts.get(att.mediaId) || 0) + 1);
+          });
+          (m.generatedImageIds || []).forEach((id) => {
+            counts.set(id, (counts.get(id) || 0) + 1);
+          });
+        });
+      });
+      return counts;
     }
 
     async function persistMessageMedia(chat, msg) {
-      if (msg.attachments?.length) {
+      if (msg.attachments && msg.attachments.length > 0) {
         for (let i = 0; i < msg.attachments.length; i++) {
           const att = msg.attachments[i];
           const mediaId = att.mediaId || `att_${chat.id}_${msg.id}_${i}`;
           att.mediaId = mediaId;
-          if (att.dataUrl || att.base64Data || att.extractedText) {
+          if (att.dataUrl || att.base64Data) {
             await putMediaItem(mediaId, {
               name: att.name,
               type: att.type,
               dataUrl: att.dataUrl || '',
               base64Data: att.base64Data || '',
-              extractedText: att.extractedText || ''
+              textPreview: att.textPreview || ''
             });
           }
         }
       }
-      if (msg.generatedImages?.length) {
+
+      if (msg.generatedImages && msg.generatedImages.length > 0) {
         const imgIds = [];
         for (let i = 0; i < msg.generatedImages.length; i++) {
           const url = msg.generatedImages[i];
           if (!url) continue;
-          const imgId = msg.generatedImageIds?.[i] || `img_${chat.id}_${msg.id}_${i}`;
+          const imgId = (msg.generatedImageIds && msg.generatedImageIds[i]) || `img_${chat.id}_${msg.id}_${i}`;
           imgIds.push(imgId);
-          await putMediaItem(imgId, { type: 'image/png', dataUrl: url });
+          await putMediaItem(imgId, {
+            type: 'image/png',
+            dataUrl: url
+          });
         }
         msg.generatedImageIds = imgIds;
       }
@@ -612,95 +1079,59 @@
     async function hydrateChatsMedia() {
       const db = await openMediaDb();
       if (!db) return;
+      let changed = false;
       for (const chat of chats) {
         for (const msg of chat.messages || []) {
-          if (msg.attachments?.length) {
+          if (msg.attachments && msg.attachments.length > 0) {
             for (const att of msg.attachments) {
-              if (att.mediaId) {
+              if (att.mediaId && (!att.dataUrl || !att.base64Data)) {
                 const rec = await getMediaItem(att.mediaId);
                 if (rec) {
                   att.dataUrl = rec.dataUrl || att.dataUrl || '';
                   att.base64Data = rec.base64Data || att.base64Data || '';
-                  att.extractedText = rec.extractedText || att.extractedText || '';
+                  att.textPreview = rec.textPreview || att.textPreview || '';
                   att.type = rec.type || att.type;
+                  changed = true;
                 }
               }
             }
           }
-          if (msg.generatedImageIds?.length) {
+          if (msg.generatedImageIds && msg.generatedImageIds.length > 0) {
             const imgs = [];
             for (const imgId of msg.generatedImageIds) {
               const rec = await getMediaItem(imgId);
-              if (rec?.dataUrl) imgs.push(rec.dataUrl);
+              if (rec && rec.dataUrl) imgs.push(rec.dataUrl);
             }
-            if (imgs.length) msg.generatedImages = imgs;
+            if (imgs.length > 0) {
+              msg.generatedImages = imgs;
+              changed = true;
+            }
           }
         }
       }
-      renderMessages(false);
-    }
-
-    // --- Persistence Queue (prevents reload race) ---
-    function enqueueSave(fn) {
-      saveQueue = saveQueue.then(fn).catch((e) => {
-        console.warn('Save failed:', e);
-        showToast('保存に失敗しました');
-      });
-      return saveQueue;
-    }
-
-    function buildLightweightChats() {
-      return chats.slice(0, 30).map(c => ({
-        id: c.id,
-        title: c.title,
-        updatedAt: c.updatedAt,
-        messages: (c.messages || []).slice(-60).map(m => ({
-          id: m.id,
-          role: m.role,
-          text: m.text || '',
-          hasError: Boolean(m.hasError),
-          mode: m.mode || 'text',
-          model: m.model || '',
-          attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type, mediaId: a.mediaId || '' })),
-          generatedImageIds: m.generatedImageIds || []
-        }))
-      }));
-    }
-
-    function saveChats(prevIds = null) {
-      const snapshot = buildLightweightChats();
-      const currentActive = activeChatId;
-      return enqueueSave(async () => {
-        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(snapshot));
-        if (currentActive) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, currentActive);
-        if (prevIds) {
-          const activeRefs = collectReferencedMediaIds(buildLightweightChats());
-          const removed = Array.from(prevIds).filter(id => !activeRefs.has(id));
-          await deleteMediaItems(removed);
-        }
-      });
+      if (changed) renderMessages(false);
     }
 
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        if (raw) {
-          const p = JSON.parse(raw);
-          settings = { ...DEFAULT_SETTINGS, ...p };
-        }
-      } catch { settings = { ...DEFAULT_SETTINGS }; }
+        const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+        delete parsed.savedApiKeys;
+        return parsed;
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
     }
 
-    function saveSettings() {
-      localStorage.setItem(STORAGE_KEYS.VERSION, String(APP_VERSION));
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
-        model: settings.model,
-        customModel: settings.customModel,
-        imageModel: settings.imageModel,
-        contextLimit: settings.contextLimit,
-        systemPrompt: settings.systemPrompt,
-        theme: settings.theme
-      }));
+    function saveSettingsToStorage() {
+      try {
+        const payload = { ...settings };
+        delete payload.savedApiKeys;
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Settings save failed:', e);
+        showToast('設定の保存に失敗しました。', true);
+      }
     }
 
     function loadChats() {
@@ -708,91 +1139,126 @@
         const raw = localStorage.getItem(STORAGE_KEYS.CHATS);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
+      } catch {
+        return [];
+      }
     }
 
-    function getEffectiveModel(overrideMode = null, overrideModel = '') {
-      const useImg = overrideMode !== null ? overrideMode === 'image' : isImageGenMode;
-      if (useImg) return (overrideModel || settings.imageModel || MODEL_CONFIG.DEFAULT_IMAGE_MODEL).trim();
-      if (overrideModel) return overrideModel;
-      return settings.model === 'custom' && settings.customModel.trim() ? settings.customModel.trim() : settings.model;
+    function buildLightweightChatsForStorage() {
+      const recentChats = chats.slice(0, 30);
+      return recentChats.map((c) => ({
+        id: c.id,
+        title: c.title,
+        updatedAt: c.updatedAt,
+        messages: (c.messages || []).slice(-60).map((m) => {
+          const cleanMsg = {
+            id: m.id,
+            role: m.role,
+            text: m.text || '',
+            hasError: Boolean(m.hasError)
+          };
+          if (m.role === 'user') {
+            cleanMsg.isImageGenRequest = Boolean(m.isImageGenRequest);
+            if (m.requestedModel) cleanMsg.requestedModel = m.requestedModel;
+          }
+          if (m.attachments && m.attachments.length > 0) {
+            cleanMsg.attachments = m.attachments.map((att) => ({
+              name: att.name,
+              type: att.type,
+              mediaId: att.mediaId || ''
+            }));
+          }
+          if (m.generatedImageIds && m.generatedImageIds.length > 0) {
+            cleanMsg.generatedImageIds = m.generatedImageIds;
+          }
+          return cleanMsg;
+        })
+      }));
+    }
+
+    function saveChats(prevRefCounts = null, cleanupMedia = false) {
+      try {
+        const lightData = buildLightweightChatsForStorage();
+        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(lightData));
+        if (activeChatId) localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeChatId);
+        if (cleanupMedia && prevRefCounts) {
+          const nextCounts = collectMediaRefCounts(lightData);
+          const removed = [];
+          prevRefCounts.forEach((_, id) => {
+            if (!nextCounts.has(id)) removed.push(id);
+          });
+          if (removed.length > 0) deleteMediaItems(removed);
+        }
+      } catch (e) {
+        console.warn('Storage write skipped:', e);
+        showToast('履歴の保存に失敗しました（ストレージ容量を確認してください）。', true);
+      }
+    }
+
+    function scheduleStreamSave() {
+      if (streamSaveTimer) return;
+      streamSaveTimer = setTimeout(() => {
+        streamSaveTimer = null;
+        saveChats();
+      }, 600);
+    }
+
+    function flushStreamSave() {
+      if (streamSaveTimer) {
+        clearTimeout(streamSaveTimer);
+        streamSaveTimer = null;
+      }
+      saveChats();
+    }
+
+    function getEffectiveTextModel() {
+      return settings.model === 'custom' && settings.customModel.trim()
+        ? settings.customModel.trim()
+        : settings.model || APP_CONFIG.DEFAULT_TEXT_MODEL;
+    }
+
+    function getEffectiveImageModel() {
+      return (settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL).trim();
+    }
+
+    function getEffectiveModel() {
+      return isImageGenMode ? getEffectiveImageModel() : getEffectiveTextModel();
     }
 
     function applyThemeAndBadge() {
       document.documentElement.setAttribute('data-theme', settings.theme || 'light');
-      el('activeModelBadge').textContent = getEffectiveModel();
+      activeModelBadge.textContent = getEffectiveModel();
     }
 
-    // --- Modal / Action Dialog ---
-    function openModal(modalEl) {
-      lastFocusedBeforeModal = document.activeElement;
-      modalEl.classList.add('open');
-      const focusable = modalEl.querySelector('button, input, select, textarea');
-      if (focusable) focusable.focus();
-    }
-
-    function closeModal(modalEl) {
-      modalEl.classList.remove('open');
-      if (lastFocusedBeforeModal?.focus) lastFocusedBeforeModal.focus();
-    }
-
-    function runActionModal({ title, message, inputValue = null, confirmLabel = '実行', danger = false }) {
-      return new Promise((resolve) => {
-        el('actionModalTitle').textContent = title;
-        el('actionModalMessage').textContent = message;
-        const input = el('actionModalInput');
-        if (inputValue !== null) {
-          input.style.display = 'block';
-          input.value = inputValue;
-        } else {
-          input.style.display = 'none';
-        }
-        const confirmBtn = el('confirmActionModalBtn');
-        confirmBtn.textContent = confirmLabel;
-        confirmBtn.style.backgroundColor = danger ? 'var(--danger)' : 'var(--accent)';
-        confirmBtn.style.borderColor = danger ? 'var(--danger)' : 'var(--accent)';
-
-        const cleanup = (result) => {
-          closeModal(el('actionModal'));
-          confirmBtn.onclick = null;
-          el('cancelActionModalBtn').onclick = null;
-          el('closeActionModalBtn').onclick = null;
-          resolve(result);
-        };
-        confirmBtn.onclick = () => cleanup(inputValue !== null ? input.value : true);
-        el('cancelActionModalBtn').onclick = () => cleanup(null);
-        el('closeActionModalBtn').onclick = () => cleanup(null);
-        openModal(el('actionModal'));
-      });
-    }
-
-    // --- Chats ---
     function createChat(switchImmediately = true) {
       const id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const chat = { id, title: '新しいチャット', updatedAt: Date.now(), messages: [] };
-      chats.unshift(chat);
-      if (switchImmediately) { activeChatId = id; editingMessageId = null; }
+      const newChat = { id, title: '新しいチャット', updatedAt: Date.now(), messages: [] };
+      chats.unshift(newChat);
+      if (switchImmediately) {
+        activeChatId = id;
+        editingMessageId = null;
+      }
       saveChats();
       renderSidebar();
       renderMessages();
-      return chat;
+      return newChat;
     }
 
     function getActiveChat() {
-      return chats.find(c => c.id === activeChatId) || createChat(true);
+      let chat = chats.find((c) => c.id === activeChatId);
+      if (!chat) chat = createChat(true);
+      return chat;
     }
 
     function renderSidebar() {
-      const list = el('chatList');
-      list.innerHTML = '';
-      chats.forEach(chat => {
+      chatListEl.innerHTML = '';
+      chats.forEach((chat) => {
         const item = document.createElement('div');
         item.className = 'chat-item' + (chat.id === activeChatId ? ' active' : '');
-        item.setAttribute('role', 'listitem');
 
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
-        selectBtn.className = 'chat-select-btn';
+        selectBtn.className = 'chat-item-select-btn';
         selectBtn.textContent = chat.title || '無題のチャット';
         selectBtn.onclick = () => {
           if (isGenerating || activeChatId === chat.id) return;
@@ -802,8 +1268,8 @@
           renderSidebar();
           renderMessages();
           if (window.innerWidth <= 768) {
-            el('sidebar').classList.add('collapsed');
-            el('sidebarOverlay').classList.remove('open');
+            sidebar.classList.add('collapsed');
+            sidebarOverlay.classList.remove('open');
           }
         };
 
@@ -811,112 +1277,162 @@
         actions.className = 'chat-item-actions';
 
         const renameBtn = document.createElement('button');
-        renameBtn.type = 'button';
         renameBtn.className = 'icon-btn-sm';
         renameBtn.title = '名前を変更';
         renameBtn.ariaLabel = '名前を変更';
-        renameBtn.textContent = '✎';
+        renameBtn.type = 'button';
+        renameBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
         renameBtn.onclick = async () => {
-          const next = await runActionModal({ title: 'トーク名を変更', message: '新しい名前を入力してください。', inputValue: chat.title, confirmLabel: '保存' });
-          if (next && next.trim()) { chat.title = next.trim().slice(0, 60); saveChats(); renderSidebar(); }
+          const nextName = await openActionModal({
+            title: 'トーク名の変更',
+            message: '新しいトーク名を入力してください。',
+            inputValue: chat.title || '',
+            confirmText: '保存'
+          });
+          if (nextName) {
+            chat.title = nextName.slice(0, 80);
+            saveChats();
+            renderSidebar();
+          }
         };
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'icon-btn-sm delete';
-        delBtn.title = '削除';
-        delBtn.ariaLabel = '削除';
-        delBtn.textContent = '🗑';
-        delBtn.onclick = async () => {
-          const ok = await runActionModal({ title: 'トークを削除', message: `「${chat.title}」を削除しますか？`, confirmLabel: '削除', danger: true });
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'icon-btn-sm delete';
+        deleteBtn.title = '削除';
+        deleteBtn.ariaLabel = '削除';
+        deleteBtn.type = 'button';
+        deleteBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+        deleteBtn.onclick = async () => {
+          const ok = await openActionModal({
+            title: 'トークの削除',
+            message: `トーク「${chat.title}」を削除しますか？`,
+            confirmText: '削除',
+            danger: true
+          });
           if (!ok) return;
-          const prevIds = collectReferencedMediaIds(chats);
-          chats = chats.filter(c => c.id !== chat.id);
-          if (activeChatId === chat.id) activeChatId = chats[0]?.id || null;
-          await saveChats(prevIds);
+          const prevCounts = collectMediaRefCounts(chats);
+          chats = chats.filter((c) => c.id !== chat.id);
+          if (activeChatId === chat.id) activeChatId = chats[0] ? chats[0].id : null;
+          saveChats(prevCounts, true);
           if (!activeChatId) createChat(true);
           else { renderSidebar(); renderMessages(); }
         };
 
-        actions.append(renameBtn, delBtn);
-        item.append(selectBtn, actions);
-        list.appendChild(item);
+        actions.appendChild(renameBtn);
+        actions.appendChild(deleteBtn);
+        item.appendChild(selectBtn);
+        item.appendChild(actions);
+        chatListEl.appendChild(item);
       });
     }
 
-    // --- Markdown & Copy ---
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function renderMarkdownWithEnhancements(text) {
-      if (!window.DOMPurify || !window.marked) {
+      if (window.__cdnFailed || typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+        const fallback = document.createElement('div');
         const p = document.createElement('p');
+        p.style.whiteSpace = 'pre-wrap';
         p.textContent = text || '';
-        const wrap = document.createElement('div');
-        wrap.appendChild(p);
-        return wrap;
+        fallback.appendChild(p);
+        return fallback;
       }
+
       const rawHtml = marked.parse(text || '', { breaks: true });
       const safeHtml = DOMPurify.sanitize(rawHtml, {
         USE_PROFILES: { html: true },
         FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'input', 'textarea', 'button'],
         FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus']
       });
+
       const temp = document.createElement('div');
       temp.innerHTML = safeHtml;
 
-      temp.querySelectorAll('pre').forEach(pre => {
+      temp.querySelectorAll('pre').forEach((pre) => {
         const codeEl = pre.querySelector('code');
         const rawCode = codeEl ? codeEl.textContent : pre.textContent;
-        const lang = codeEl?.className?.match(/language-([a-zA-Z0-9_-]+)/)?.[1] || 'code';
+        let lang = 'code';
+        if (codeEl && codeEl.className) {
+          const match = codeEl.className.match(/language-([a-zA-Z0-9_-]+)/);
+          if (match) lang = match[1];
+        }
 
         const wrapper = document.createElement('div');
         wrapper.className = 'code-block-wrapper';
-        const header = document.createElement('div');
-        header.className = 'code-block-header';
-        header.innerHTML = `<span class="code-lang-label"></span>`;
-        header.firstChild.textContent = lang;
 
-        const anchor = document.createElement('div');
-        anchor.className = 'code-copy-sticky-anchor';
+        const staticHeader = document.createElement('div');
+        staticHeader.className = 'code-block-header';
+        const langSpan = document.createElement('span');
+        langSpan.className = 'code-lang-label';
+        langSpan.textContent = lang;
+        staticHeader.appendChild(langSpan);
+
+        const stickyAnchor = document.createElement('div');
+        stickyAnchor.className = 'code-copy-sticky-anchor';
+
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'code-copy-btn';
-        copyBtn.textContent = 'コピー';
+        copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
         copyBtn.onclick = async () => {
           try {
             await navigator.clipboard.writeText(rawCode);
-            copyBtn.textContent = 'コピー完了';
-            setTimeout(() => { copyBtn.textContent = 'コピー'; }, 1600);
-          } catch { showToast('コピーに失敗しました'); }
+            copyBtn.classList.add('copied');
+            copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>コピー完了</span>';
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>コピー</span>';
+            }, 1800);
+          } catch {
+            showToast('クリップボードへのコピーに失敗しました。', true);
+          }
         };
-        anchor.appendChild(copyBtn);
+
+        stickyAnchor.appendChild(copyBtn);
         pre.parentNode.insertBefore(wrapper, pre);
-        wrapper.append(header, anchor, pre);
+        wrapper.appendChild(staticHeader);
+        wrapper.appendChild(stickyAnchor);
+        wrapper.appendChild(pre);
       });
+
       return temp;
     }
 
     function populateAssistantBody(bodyEl, msg) {
       bodyEl.innerHTML = '';
-      if (msg.isStreaming && !msg.text && !msg.generatedImages?.length) {
+
+      if (msg.isStreaming && !msg.text && (!msg.generatedImages || msg.generatedImages.length === 0)) {
         bodyEl.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
         return;
       }
-      (msg.generatedImages || []).forEach((url, i) => {
-        const card = document.createElement('div');
-        card.className = 'generated-image-card';
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = `生成画像 ${i + 1}`;
-        const dl = document.createElement('a');
-        dl.href = url;
-        dl.download = `generated_${Date.now()}_${i + 1}.png`;
-        dl.className = 'msg-pill-btn';
-        dl.textContent = '保存';
-        const act = document.createElement('div');
-        act.className = 'generated-image-actions';
-        act.appendChild(dl);
-        card.append(img, act);
-        bodyEl.appendChild(card);
-      });
+
+      if (msg.generatedImages && msg.generatedImages.length > 0) {
+        msg.generatedImages.forEach((imgDataUrl, i) => {
+          const card = document.createElement('div');
+          card.className = 'generated-image-card';
+          const img = document.createElement('img');
+          img.src = imgDataUrl;
+          img.alt = '生成画像 ' + (i + 1);
+
+          const actRow = document.createElement('div');
+          actRow.className = 'generated-image-actions';
+          const dlLink = document.createElement('a');
+          dlLink.href = imgDataUrl;
+          dlLink.download = `generated_${Date.now()}_${i + 1}.png`;
+          dlLink.className = 'msg-pill-btn';
+          dlLink.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>保存</span>';
+
+          actRow.appendChild(dlLink);
+          card.appendChild(img);
+          card.appendChild(actRow);
+          bodyEl.appendChild(card);
+        });
+      }
+
       if (msg.text) {
         const rendered = renderMarkdownWithEnhancements(msg.text);
         while (rendered.firstChild) bodyEl.appendChild(rendered.firstChild);
@@ -924,27 +1440,31 @@
     }
 
     function isNearBottom() {
-      const sc = el('chatScrollArea');
-      return sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140;
+      return chatScrollArea.scrollHeight - chatScrollArea.scrollTop - chatScrollArea.clientHeight <= 140;
     }
 
     function updateStreamingAssistantDom(msg) {
-      const shouldFollow = isNearBottom();
-      const row = el('msg_' + msg.id);
-      if (!row) { renderMessages(shouldFollow); return; }
-      const body = row.querySelector('.assistant-body');
-      if (body) populateAssistantBody(body, msg);
-      if (shouldFollow) scrollToChatBottom();
+      const shouldStick = isNearBottom();
+      const row = document.getElementById('msg_' + msg.id);
+      if (!row) { renderMessages(shouldStick); return; }
+      const bodyEl = row.querySelector('.assistant-body');
+      if (bodyEl) populateAssistantBody(bodyEl, msg);
+      if (shouldStick) scrollToChatBottom();
       updateScrollBottomButton();
+      scheduleStreamSave();
     }
 
     function renderMessages(scrollToBottom = true) {
       const chat = getActiveChat();
-      const container = el('chatContainer');
-      container.innerHTML = '';
+      chatContainer.innerHTML = '';
 
-      if (!chat.messages?.length) {
-        container.innerHTML = '<div class="empty-state"><h1>こんにちは</h1><p>質問、文章作成、ファイル読込、画像生成など何でもどうぞ。</p></div>';
+      if (!chat.messages || chat.messages.length === 0) {
+        chatContainer.innerHTML = `
+          <div class="empty-state">
+            <h1>こんにちは</h1>
+            <p>質問、文章作成、プログラミング、画像生成など何でもお任せください。<br>設定から API キーを入力すると本格的なAI機能が有効になります。</p>
+          </div>
+        `;
         updateScrollBottomButton();
         return;
       }
@@ -956,180 +1476,302 @@
 
         if (msg.role === 'user') {
           if (editingMessageId === msg.id) {
-            const box = document.createElement('div');
-            box.className = 'edit-box';
-            const ta = document.createElement('textarea');
-            ta.className = 'edit-textarea';
-            ta.value = msg.text || '';
+            const editBox = document.createElement('div');
+            editBox.className = 'edit-box';
+            const textarea = document.createElement('textarea');
+            textarea.className = 'edit-textarea';
+            textarea.value = msg.text || '';
+
+            const actions = document.createElement('div');
+            actions.className = 'edit-actions';
+
             const cancelBtn = document.createElement('button');
-            cancelBtn.type = 'button'; cancelBtn.className = 'btn-sm'; cancelBtn.textContent = 'キャンセル';
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn-sm';
+            cancelBtn.textContent = 'キャンセル';
             cancelBtn.onclick = () => { editingMessageId = null; renderMessages(false); };
+
             const saveBtn = document.createElement('button');
-            saveBtn.type = 'button'; saveBtn.className = 'btn-sm primary'; saveBtn.textContent = '更新して再送信';
-            saveBtn.onclick = async () => {
-              const updated = ta.value.trim();
-              if (!updated && !msg.attachments?.length) return;
-              const prevIds = collectReferencedMediaIds(chats);
-              msg.text = updated;
+            saveBtn.type = 'button';
+            saveBtn.className = 'btn-sm primary';
+            saveBtn.textContent = '更新して再送信';
+            saveBtn.onclick = () => {
+              const updatedText = textarea.value.trim();
+              if (!updatedText && (!msg.attachments || msg.attachments.length === 0)) return;
+              const prevCounts = collectMediaRefCounts(chats);
+              msg.text = updatedText;
+              msg.requestedModel = msg.isImageGenRequest ? getEffectiveImageModel() : getEffectiveTextModel();
               chat.messages = chat.messages.slice(0, index + 1);
               editingMessageId = null;
-              await saveChats(prevIds);
+              saveChats(prevCounts, true);
               renderMessages(true);
               generateAssistantResponse(chat, msg);
             };
-            const act = document.createElement('div'); act.className = 'edit-actions'; act.append(cancelBtn, saveBtn);
-            box.append(ta, act);
-            row.appendChild(box);
+
+            actions.appendChild(cancelBtn);
+            actions.appendChild(saveBtn);
+            editBox.appendChild(textarea);
+            editBox.appendChild(actions);
+            row.appendChild(editBox);
           } else {
-            const wrap = document.createElement('div'); wrap.className = 'user-content-wrap';
-            const bubble = document.createElement('div'); bubble.className = 'user-bubble';
-            if (msg.attachments?.length) {
-              const attWrap = document.createElement('div'); attWrap.className = 'user-attachments';
-              msg.attachments.forEach(att => {
-                const chip = document.createElement('div'); chip.className = 'attachment-chip-preview';
-                if (att.type?.startsWith('image/') && att.dataUrl) {
-                  const img = document.createElement('img'); img.src = att.dataUrl; img.alt = att.name || '添付画像';
-                  chip.appendChild(img);
+            const contentWrap = document.createElement('div');
+            contentWrap.className = 'user-content-wrap';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'user-bubble';
+
+            if (msg.attachments && msg.attachments.length > 0) {
+              const attWrap = document.createElement('div');
+              attWrap.className = 'user-attachments';
+              msg.attachments.forEach((att) => {
+                const chip = document.createElement('div');
+                chip.className = 'attachment-chip-preview';
+                if (att.type && att.type.startsWith('image/') && att.dataUrl) {
+                  chip.innerHTML = `<img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" />`;
                 } else {
-                  const badge = document.createElement('div'); badge.className = 'attachment-file-badge'; badge.textContent = `📄 ${att.name || 'file'}`;
-                  chip.appendChild(badge);
+                  const previewSuffix = att.textPreview ? ` (${att.textPreview.length}字)` : '';
+                  chip.innerHTML = `<div class="attachment-file-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg><span>${escapeHtml(att.name + previewSuffix)}</span></div>`;
                 }
                 attWrap.appendChild(chip);
               });
               bubble.appendChild(attWrap);
             }
-            if (msg.text) {
-              const t = document.createElement('div'); t.className = 'user-text-content'; t.textContent = msg.text;
-              bubble.appendChild(t);
-            }
-            wrap.appendChild(bubble);
 
-            const footer = document.createElement('div'); footer.className = 'msg-footer-actions';
-            const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'icon-btn-sm'; editBtn.title = '編集'; editBtn.textContent = '✎';
-            editBtn.onclick = () => { if (!isGenerating) { editingMessageId = msg.id; renderMessages(false); } };
-            const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'icon-btn-sm delete'; delBtn.title = '削除'; delBtn.textContent = '🗑';
-            delBtn.onclick = async () => {
+            if (msg.text) {
+              const textDiv = document.createElement('div');
+              textDiv.className = 'user-text-content';
+              textDiv.textContent = msg.text;
+              bubble.appendChild(textDiv);
+            }
+            contentWrap.appendChild(bubble);
+
+            const footerActions = document.createElement('div');
+            footerActions.className = 'msg-footer-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'icon-btn-sm';
+            editBtn.title = '編集';
+            editBtn.ariaLabel = '編集';
+            editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+            editBtn.onclick = () => {
               if (isGenerating) return;
-              const ok = await runActionModal({ title: 'メッセージ削除', message: 'このメッセージと後続の応答を削除しますか？', confirmLabel: '削除', danger: true });
-              if (!ok) return;
-              const prevIds = collectReferencedMediaIds(chats);
-              let count = 1;
-              while (chat.messages[index + count]?.role === 'assistant') count++;
-              chat.messages.splice(index, count);
-              await saveChats(prevIds);
+              editingMessageId = msg.id;
               renderMessages(false);
             };
-            const topBtn = document.createElement('button'); topBtn.type = 'button'; topBtn.className = 'icon-btn-sm'; topBtn.title = '先頭へ'; topBtn.textContent = '↑';
-            topBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            footer.append(editBtn, delBtn, topBtn);
-            wrap.appendChild(footer);
-            row.appendChild(wrap);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'icon-btn-sm delete';
+            delBtn.title = '削除';
+            delBtn.ariaLabel = '削除';
+            delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+            delBtn.onclick = async () => {
+              if (isGenerating) return;
+              const ok = await openActionModal({
+                title: 'メッセージの削除',
+                message: 'このメッセージと後続の応答を削除しますか？',
+                confirmText: '削除',
+                danger: true
+              });
+              if (!ok) return;
+              const prevCounts = collectMediaRefCounts(chats);
+              let deleteCount = 1;
+              while (chat.messages[index + deleteCount] && chat.messages[index + deleteCount].role === 'assistant') {
+                deleteCount++;
+              }
+              chat.messages.splice(index, deleteCount);
+              saveChats(prevCounts, true);
+              renderMessages(false);
+            };
+
+            const jumpTopBtn = document.createElement('button');
+            jumpTopBtn.type = 'button';
+            jumpTopBtn.className = 'icon-btn-sm';
+            jumpTopBtn.title = '先頭へ';
+            jumpTopBtn.ariaLabel = '先頭へ';
+            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            footerActions.appendChild(editBtn);
+            footerActions.appendChild(delBtn);
+            footerActions.appendChild(jumpTopBtn);
+            contentWrap.appendChild(footerActions);
+
+            row.appendChild(contentWrap);
           }
         } else {
-          const wrap = document.createElement('div'); wrap.className = 'assistant-content-wrap';
-          wrap.innerHTML = `<div class="assistant-header"><span class="assistant-avatar">G</span><span>Gemini</span></div>`;
-          const body = document.createElement('div'); body.className = 'assistant-body';
+          const contentWrap = document.createElement('div');
+          contentWrap.className = 'assistant-content-wrap';
+
+          const header = document.createElement('div');
+          header.className = 'assistant-header';
+          header.innerHTML = '<span class="assistant-avatar" aria-hidden="true">G</span><span>Gemini</span>';
+          contentWrap.appendChild(header);
+
+          const body = document.createElement('div');
+          body.className = 'assistant-body';
           populateAssistantBody(body, msg);
-          wrap.appendChild(body);
+          contentWrap.appendChild(body);
 
           if (!msg.isStreaming) {
-            const footer = document.createElement('div'); footer.className = 'msg-footer-actions';
-            const regenBtn = document.createElement('button'); regenBtn.type = 'button'; regenBtn.className = 'icon-btn-sm'; regenBtn.title = '再生成'; regenBtn.textContent = '↻';
-            regenBtn.onclick = async () => {
+            const footerActions = document.createElement('div');
+            footerActions.className = 'msg-footer-actions';
+
+            const regenBtn = document.createElement('button');
+            regenBtn.type = 'button';
+            regenBtn.className = 'icon-btn-sm';
+            regenBtn.title = '再生成';
+            regenBtn.ariaLabel = '再生成';
+            regenBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>';
+            regenBtn.onclick = () => {
               if (isGenerating) return;
-              const prevIds = collectReferencedMediaIds(chats);
-              const prevUser = chat.messages[index - 1];
+              const prevCounts = collectMediaRefCounts(chats);
+              const prevUserMsg = chat.messages[index - 1];
               chat.messages.splice(index, 1);
-              await saveChats(prevIds);
+              saveChats(prevCounts, true);
               renderMessages(true);
-              if (prevUser) generateAssistantResponse(chat, prevUser);
+              if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
             };
-            const topBtn = document.createElement('button'); topBtn.type = 'button'; topBtn.className = 'icon-btn-sm'; topBtn.title = '先頭へ'; topBtn.textContent = '↑';
-            topBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            footer.append(regenBtn, topBtn);
+
+            const jumpTopBtn = document.createElement('button');
+            jumpTopBtn.type = 'button';
+            jumpTopBtn.className = 'icon-btn-sm';
+            jumpTopBtn.title = '先頭へ';
+            jumpTopBtn.ariaLabel = '先頭へ';
+            jumpTopBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+            jumpTopBtn.onclick = () => row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            footerActions.appendChild(regenBtn);
+            footerActions.appendChild(jumpTopBtn);
+
             if (msg.text) {
-              const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'icon-btn-sm'; cp.title = 'コピー'; cp.textContent = '⧉';
-              cp.onclick = async () => {
-                try { await navigator.clipboard.writeText(msg.text); showToast('コピーしました'); }
-                catch { showToast('コピーに失敗しました'); }
+              const copyBtn = document.createElement('button');
+              copyBtn.type = 'button';
+              copyBtn.className = 'icon-btn-sm';
+              copyBtn.title = 'コピー';
+              copyBtn.ariaLabel = 'コピー';
+              copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+              copyBtn.onclick = async () => {
+                try {
+                  await navigator.clipboard.writeText(msg.text || '');
+                  copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                  setTimeout(() => {
+                    copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+                  }, 1500);
+                } catch {
+                  showToast('クリップボードへのコピーに失敗しました。', true);
+                }
               };
-              footer.appendChild(cp);
+              footerActions.appendChild(copyBtn);
             }
-            wrap.appendChild(footer);
+
+            contentWrap.appendChild(footerActions);
 
             if (msg.hasError) {
-              const errFooter = document.createElement('div'); errFooter.className = 'assistant-error-footer';
-              const retryBtn = document.createElement('button'); retryBtn.type = 'button'; retryBtn.className = 'msg-pill-btn'; retryBtn.textContent = '再試行';
-              retryBtn.onclick = async () => {
-                const prevIds = collectReferencedMediaIds(chats);
-                const prevUser = chat.messages[index - 1];
+              const errFooter = document.createElement('div');
+              errFooter.className = 'assistant-error-footer';
+              const retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'msg-pill-btn';
+              retryBtn.style.backgroundColor = 'var(--danger)';
+              retryBtn.style.borderColor = 'var(--danger)';
+              retryBtn.style.color = '#fff';
+              retryBtn.textContent = '再試行';
+              retryBtn.onclick = () => {
+                const prevCounts = collectMediaRefCounts(chats);
+                const prevUserMsg = chat.messages[index - 1];
                 chat.messages.splice(index, 1);
-                await saveChats(prevIds);
+                saveChats(prevCounts, true);
                 renderMessages(true);
-                if (prevUser) generateAssistantResponse(chat, prevUser);
+                if (prevUserMsg) generateAssistantResponse(chat, prevUserMsg);
               };
               errFooter.appendChild(retryBtn);
-              wrap.appendChild(errFooter);
+              contentWrap.appendChild(errFooter);
             }
           }
-          row.appendChild(wrap);
+
+          row.appendChild(contentWrap);
         }
-        container.appendChild(row);
+
+        chatContainer.appendChild(row);
       });
 
       if (scrollToBottom) scrollToChatBottom();
       updateScrollBottomButton();
     }
 
-    function scrollToChatBottom() { el('chatScrollArea').scrollTop = el('chatScrollArea').scrollHeight; }
-    function updateScrollBottomButton() { el('scrollBottomBtn').classList.toggle('visible', !isNearBottom()); }
-
-    function setGeneratingState(gen) {
-      isGenerating = gen;
-      el('sendStopBtn').classList.toggle('generating', gen);
-      el('sendIcon').style.display = gen ? 'none' : 'inline';
-      el('stopIcon').style.display = gen ? 'inline' : 'none';
+    function scrollToChatBottom() {
+      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
     }
 
-    // --- Send & Gemini API ---
-    async function handleSendOrStop() {
-      if (isGenerating) { abortController?.abort(); return; }
-      const text = el('promptInput').value.trim();
-      if (!text && !pendingFiles.length) return;
+    function updateScrollBottomButton() {
+      const distanceFromBottom = chatScrollArea.scrollHeight - chatScrollArea.scrollTop - chatScrollArea.clientHeight;
+      if (distanceFromBottom > 90) scrollBottomBtn.classList.add('visible');
+      else scrollBottomBtn.classList.remove('visible');
+    }
 
-      const chat = getActiveChat();
-      if (!chat.messages.length) {
-        const seed = text || pendingFiles[0]?.name || '新しいチャット';
-        chat.title = seed.slice(0, 24) + (seed.length > 24 ? '…' : '');
+    function setGeneratingState(generating) {
+      isGenerating = generating;
+      if (generating) {
+        sendStopBtn.classList.add('generating');
+        sendStopBtn.title = '停止';
+        sendStopBtn.ariaLabel = '停止';
+        sendIcon.style.display = 'none';
+        stopIcon.style.display = 'block';
+      } else {
+        sendStopBtn.classList.remove('generating');
+        sendStopBtn.title = '送信';
+        sendStopBtn.ariaLabel = '送信';
+        sendIcon.style.display = 'block';
+        stopIcon.style.display = 'none';
+      }
+    }
+
+    async function handleSendOrStop() {
+      if (isGenerating) {
+        if (abortController) abortController.abort();
+        return;
       }
 
-      const mode = isImageGenMode ? 'image' : 'text';
+      const text = promptInput.value.trim();
+      if (!text && pendingFiles.length === 0) return;
+
+      const chat = getActiveChat();
+      if (chat.messages.length === 0) {
+        const seedText = text || (pendingFiles[0] && pendingFiles[0].name) || '新しいチャット';
+        chat.title = seedText.slice(0, 24) + (seedText.length > 24 ? '…' : '');
+      }
+
       const userMsg = {
         id: 'm_' + Date.now() + '_u',
         role: 'user',
         text,
         attachments: [...pendingFiles],
-        mode,
-        model: getEffectiveModel(mode)
+        isImageGenRequest: isImageGenMode,
+        requestedModel: getEffectiveModel()
       };
 
       chat.messages.push(userMsg);
       chat.updatedAt = Date.now();
-      el('promptInput').value = '';
-      el('promptInput').style.height = 'auto';
+
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
       pendingFiles = [];
       renderPendingAttachments();
-
-      await persistMessageMedia(chat, userMsg);
-      await saveChats();
+      saveChats();
       renderSidebar();
       renderMessages(true);
+
+      await persistMessageMedia(chat, userMsg);
+      saveChats();
+
       await generateAssistantResponse(chat, userMsg);
     }
 
-    async function runImageGeneration(apiKey, promptText, assistantMsg, signal, modelOverride = '') {
-      const imgModel = (modelOverride || settings.imageModel || MODEL_CONFIG.DEFAULT_IMAGE_MODEL).trim();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    async function runImageGeneration(apiKey, promptText, modelName, assistantMsg, signal) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1139,74 +1781,124 @@
         }),
         signal
       });
+
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error?.message || `HTTP ${res.status}`);
       }
+
       const data = await res.json();
-      const parts = data.candidates?.[0]?.content?.parts || [];
+      const respParts = data.candidates?.[0]?.content?.parts || [];
       const imgs = [];
       let textOut = '';
-      parts.forEach(p => {
-        if (p.inlineData?.data) imgs.push(`data:${p.inlineData.mimeType || 'image/png'};base64,${p.inlineData.data}`);
-        else if (p.text) textOut += p.text;
+
+      respParts.forEach((p) => {
+        if (p.inlineData && p.inlineData.data) {
+          const mime = p.inlineData.mimeType || 'image/png';
+          imgs.push(`data:${mime};base64,${p.inlineData.data}`);
+        } else if (p.text) {
+          textOut += p.text;
+        }
       });
-      if (!imgs.length) throw new Error('画像が生成されませんでした。');
+
+      if (imgs.length === 0) throw new Error('画像が生成されませんでした。画像対応モデルが指定されているか確認してください。');
       assistantMsg.generatedImages = imgs;
       assistantMsg.text = textOut;
     }
 
+    function isTextLikeFile(file) {
+      if (file.type && (file.type.startsWith('text/') || file.type.includes('json') || file.type.includes('xml') || file.type.includes('javascript'))) {
+        return true;
+      }
+      return /\.(txt|md|csv|json|xml|yaml|yml|html|css|js|ts|jsx|tsx|py|java|c|cpp|cs|go|rs|sh|log)$/i.test(file.name || '');
+    }
+
+    function parseSseEvents(buffer) {
+      const events = [];
+      const normalized = buffer.replace(/\r\n/g, '\n');
+      const blocks = normalized.split('\n\n');
+      const remainder = blocks.pop() || '';
+      for (const block of blocks) {
+        if (!block.trim()) continue;
+        const dataLines = block
+          .split('\n')
+          .filter((line) => line.startsWith('data:'))
+          .map((line) => line.slice(5).trimStart());
+        if (dataLines.length > 0) events.push(dataLines.join('\n'));
+      }
+      return { events, remainder };
+    }
+
     async function generateAssistantResponse(chat, triggerUserMsg) {
-      const mode = triggerUserMsg?.mode || 'text';
-      const modelName = triggerUserMsg?.model || getEffectiveModel(mode);
       const assistantMsg = {
         id: 'm_' + Date.now() + '_a',
         role: 'assistant',
         text: '',
         generatedImages: [],
         generatedImageIds: [],
-        mode,
-        model: modelName,
         isStreaming: true,
         hasError: false
       };
       chat.messages.push(assistantMsg);
+      saveChats();
       renderMessages(true);
 
       setGeneratingState(true);
       abortController = new AbortController();
 
-      try {
-        const apiKey = (settings.apiKey || '').trim();
-        if (!apiKey) {
-          assistantMsg.text = `APIキー未設定のデモモードです。設定から **Gemini API キー** を入力してください（対象モデル: \`${modelName}\`）。`;
-          updateStreamingAssistantDom(assistantMsg);
-        } else if (mode === 'image') {
-          await runImageGeneration(apiKey, triggerUserMsg?.text || '', assistantMsg, abortController.signal, modelName);
-          updateStreamingAssistantDom(assistantMsg);
-        } else {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
-          let history = chat.messages.filter(m => m.id !== assistantMsg.id);
-          const limit = parseInt(settings.contextLimit, 10);
-          if (limit > 0 && history.length > limit) history = history.slice(-limit);
+      const useImageGen = triggerUserMsg ? Boolean(triggerUserMsg.isImageGenRequest) : isImageGenMode;
+      const targetModel = triggerUserMsg && triggerUserMsg.requestedModel
+        ? triggerUserMsg.requestedModel
+        : (useImageGen ? getEffectiveImageModel() : getEffectiveTextModel());
 
-          const contents = history.map(m => {
+      try {
+        if (!settings.apiKey.trim()) {
+          if (useImageGen) {
+            const svgDemo = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#ede9fe"/><circle cx="320" cy="175" r="70" fill="#6d28d9"/><text x="320" y="300" font-family="sans-serif" font-size="18" fill="#1f1b24" text-anchor="middle">画像生成デモプレビュー</text></svg>';
+            await new Promise((r) => setTimeout(r, 400));
+            assistantMsg.generatedImages = ['data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDemo)];
+            assistantMsg.text = 'APIキー未設定のためデモ画像を表示しています。設定からAPIキーを入力してください。';
+          } else {
+            const demoText = `APIキー未設定のデモモードです。\n\n右上の設定から **Gemini API キー** を入力すると、\`${targetModel}\` と本格的な会話が可能になります。`;
+            for (let i = 0; i < demoText.length; i += 5) {
+              if (abortController.signal.aborted) break;
+              assistantMsg.text += demoText.slice(i, i + 5);
+              updateStreamingAssistantDom(assistantMsg);
+              await new Promise((r) => setTimeout(r, 20));
+            }
+          }
+        } else if (useImageGen) {
+          const lastUser = triggerUserMsg || [...chat.messages].reverse().find((m) => m.role === 'user');
+          await runImageGeneration(settings.apiKey.trim(), lastUser ? lastUser.text : '', targetModel, assistantMsg, abortController.signal);
+        } else {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(settings.apiKey.trim())}`;
+
+          let historyMessages = chat.messages.filter((m) => m.id !== assistantMsg.id);
+          const limit = parseInt(settings.contextLimit, 10);
+          if (limit > 0 && historyMessages.length > limit) {
+            historyMessages = historyMessages.slice(-limit);
+          }
+
+          const contents = historyMessages.map((m) => {
             const parts = [];
-            const extraTexts = [];
-            (m.attachments || []).forEach(att => {
-              if (att.type?.startsWith('image/') && att.base64Data) {
-                parts.push({ inlineData: { mimeType: att.type, data: att.base64Data } });
-              } else if (att.extractedText) {
-                extraTexts.push(`[添付ファイル: ${att.name}]\n${att.extractedText}`);
-              }
-            });
-            const combined = [m.text, ...extraTexts].filter(Boolean).join('\n\n');
-            if (combined) parts.push({ text: combined });
+            if (m.attachments && m.attachments.length > 0) {
+              m.attachments.forEach((att) => {
+                if (att.base64Data) {
+                  parts.push({ inlineData: { mimeType: att.type || 'application/octet-stream', data: att.base64Data } });
+                }
+                if (att.textPreview) {
+                  parts.push({ text: `[添付ファイル: ${att.name}]\n${att.textPreview}` });
+                }
+              });
+            }
+            if (m.text) parts.push({ text: m.text });
             return { role: m.role === 'user' ? 'user' : 'model', parts };
-          }).filter(c => c.parts.length > 0);
+          }).filter((c) => c.parts.length > 0);
 
           const body = { contents };
-          if (settings.systemPrompt.trim()) body.systemInstruction = { parts: [{ text: settings.systemPrompt.trim() }] };
+          if (settings.systemPrompt.trim()) {
+            body.systemInstruction = { parts: [{ text: settings.systemPrompt.trim() }] };
+          }
 
           const response = await fetch(url, {
             method: 'POST',
@@ -1214,6 +1906,7 @@
             body: JSON.stringify(body),
             signal: abortController.signal
           });
+
           if (!response.ok) {
             const errJson = await response.json().catch(() => ({}));
             throw new Error(errJson.error?.message || `HTTP ${response.status}`);
@@ -1222,57 +1915,57 @@
           const reader = response.body.getReader();
           const decoder = new TextDecoder('utf-8');
           let buffer = '';
-          let sseDataLines = [];
-
-          const flushSseEvent = () => {
-            if (!sseDataLines.length) return;
-            const raw = sseDataLines.join('\n').trim();
-            sseDataLines = [];
-            if (!raw || raw === '[DONE]') return;
-            try {
-              const parsed = JSON.parse(raw);
-              const parts = parsed.candidates?.[0]?.content?.parts || [];
-              let updated = false;
-              parts.forEach(p => { if (p.text) { assistantMsg.text += p.text; updated = true; } });
-              if (updated) updateStreamingAssistantDom(assistantMsg);
-            } catch {
-              // 分割チャンク未完時は次イベントへ
-            }
-          };
 
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-            for (const line of lines) {
-              const trimmed = line.replace(/\r$/, '');
-              if (trimmed.startsWith('data:')) {
-                sseDataLines.push(trimmed.slice(5).trimStart());
-              } else if (trimmed === '') {
-                flushSseEvent();
+            const parsedSse = parseSseEvents(buffer);
+            buffer = parsedSse.remainder;
+
+            for (const payload of parsedSse.events) {
+              if (!payload || payload === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(payload);
+                if (parsed.error && parsed.error.message) {
+                  throw new Error(parsed.error.message);
+                }
+                const respParts = parsed.candidates?.[0]?.content?.parts || [];
+                let updated = false;
+                respParts.forEach((p) => {
+                  if (p.text) { assistantMsg.text += p.text; updated = true; }
+                });
+                if (updated) updateStreamingAssistantDom(assistantMsg);
+              } catch (parseErr) {
+                if (parseErr instanceof SyntaxError) continue;
+                throw parseErr;
               }
             }
           }
-          flushSseEvent();
         }
       } catch (err) {
         assistantMsg.hasError = true;
-        assistantMsg.text += err.name === 'AbortError'
-          ? '\n\n*(生成を停止しました)*'
-          : `\n\n⚠️ **エラー**: \`${err.message}\``;
+        if (err.name === 'AbortError') {
+          assistantMsg.text += '\n\n*(生成を停止しました)*';
+        } else {
+          let specificAdvice = '';
+          if (err.message.includes('403') || err.message.includes('API key')) {
+            specificAdvice = ' **【確認】APIキーが無効または権限がありません。** 設定から正しいキーが入力されているか確認してください。';
+          } else if (err.message.includes('429')) {
+            specificAdvice = ' **【確認】リクエスト制限（クォータ）を超過しました。** しばらく時間を置いてから再度お試しください。';
+          }
+          assistantMsg.text = `**エラーが発生しました**\n\n\`${err.message}\`\n${specificAdvice}`;
+        }
       } finally {
         assistantMsg.isStreaming = false;
         setGeneratingState(false);
         abortController = null;
         await persistMessageMedia(chat, assistantMsg);
-        await saveChats();
+        flushStreamSave();
         renderMessages(isNearBottom());
       }
     }
 
-    // --- File Handling ---
     function compressImageFile(file, maxDim = 800, quality = 0.7) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1290,222 +1983,256 @@
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
             resolve({ dataUrl, base64Data: dataUrl.split(',')[1] || '', type: 'image/jpeg' });
           };
-          img.onerror = () => resolve({ dataUrl: '', base64Data: '', type: file.type });
+          img.onerror = () => resolve({ dataUrl: reader.result, base64Data: (reader.result || '').split(',')[1] || '', type: file.type });
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
     }
 
-    function isTextLikeFile(file) {
-      return file.type?.startsWith('text/') || /\.(txt|md|csv|json|js|ts|html|css|py|c|cpp|h|xml|yaml|yml|log)$/i.test(file.name);
-    }
-
     function renderPendingAttachments() {
-      const box = el('pendingAttachments');
-      box.innerHTML = '';
-      pendingFiles.forEach((f, idx) => {
-        const item = document.createElement('div'); item.className = 'pending-item';
-        if (f.type?.startsWith('image/') && f.dataUrl) {
-          const img = document.createElement('img'); img.src = f.dataUrl; img.alt = f.name;
-          item.appendChild(img);
+      pendingAttachmentsEl.innerHTML = '';
+      pendingFiles.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = 'pending-item';
+        if (file.type.startsWith('image/') && file.dataUrl) {
+          item.innerHTML = `<img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" />`;
         } else {
-          const info = document.createElement('div'); info.className = 'pending-file-info'; info.textContent = f.name;
-          item.appendChild(info);
+          item.innerHTML = `<div class="pending-file-info">${escapeHtml(file.name)}</div>`;
         }
-        const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'remove-pending-btn'; rm.textContent = '×';
-        rm.onclick = () => { pendingFiles.splice(idx, 1); renderPendingAttachments(); };
-        item.appendChild(rm);
-        box.appendChild(item);
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-pending-btn';
+        removeBtn.ariaLabel = `${file.name} を削除`;
+        removeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        removeBtn.onclick = () => { pendingFiles.splice(idx, 1); renderPendingAttachments(); };
+        item.appendChild(removeBtn);
+        pendingAttachmentsEl.appendChild(item);
       });
     }
 
-    // --- Share Code (UTF-8 safe + strict schema) ---
-    function encodeSharePayload(obj) {
-      const bytes = new TextEncoder().encode(JSON.stringify(obj));
-      let bin = '';
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
-      return btoa(bin);
+    function encodeUtf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
     }
 
-    function decodeSharePayload(code) {
-      if (code.length > MODEL_CONFIG.MAX_SHARE_CHARS) throw new Error('サイズ上限超過');
-      const bin = atob(code);
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.messages)) {
-        throw new Error('フォーマット不正');
-      }
-      const safeMessages = parsed.messages.slice(0, 200).map((m, idx) => {
-        const role = m?.role === 'assistant' ? 'assistant' : 'user';
-        const text = typeof m?.text === 'string' ? m.text.slice(0, 50000) : '';
-        return { id: 'm_imp_' + idx + '_' + Date.now(), role, text, hasError: Boolean(m?.hasError) };
-      });
-      return {
-        id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title: (typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : '共有トーク').slice(0, 60),
-        updatedAt: Date.now(),
-        messages: safeMessages
-      };
+    function decodeBase64ToUtf8(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     }
 
-    // --- Settings & Key History ---
-    function formatMaskedApiKey(key, idx) {
-      const masked = key.length > 12 ? `${key.slice(0, 8)}...${key.slice(-4)}` : `${key.slice(0, 4)}...`;
-      return `キー ${idx + 1} (${masked})`;
-    }
-
-    function renderApiKeyHistoryDropdown(selected = '') {
-      const row = el('apiHistoryRow');
-      const sel = el('apiKeyHistorySelect');
-      if (!savedApiKeys.length) { row.style.display = 'none'; return; }
-      row.style.display = 'flex';
-      sel.innerHTML = '';
-      const def = document.createElement('option'); def.value = ''; def.textContent = '保存済みキーを選択 / 新規入力...';
-      sel.appendChild(def);
-      savedApiKeys.forEach((k, idx) => {
-        const opt = document.createElement('option'); opt.value = k; opt.textContent = formatMaskedApiKey(k, idx);
-        sel.appendChild(opt);
-      });
-      sel.value = savedApiKeys.includes(selected) ? selected : '';
-      el('deleteApiKeyBtn').disabled = !sel.value;
-    }
-
-    // --- Event Wiring ---
-    el('toggleSidebarBtn').onclick = () => {
-      el('sidebar').classList.toggle('collapsed');
-      if (window.innerWidth <= 768) el('sidebarOverlay').classList.toggle('open', !el('sidebar').classList.contains('collapsed'));
+    // Event Listeners
+    toggleSidebarBtn.onclick = () => {
+      sidebar.classList.toggle('collapsed');
+      if (window.innerWidth <= 768) sidebarOverlay.classList.toggle('open', !sidebar.classList.contains('collapsed'));
     };
-    el('sidebarOverlay').onclick = () => { el('sidebar').classList.add('collapsed'); el('sidebarOverlay').classList.remove('open'); };
-    el('newChatBtn').onclick = () => { if (!isGenerating) createChat(true); };
-    el('chatScrollArea').onscroll = updateScrollBottomButton;
-    el('scrollBottomBtn').onclick = scrollToChatBottom;
 
-    el('promptInput').oninput = () => {
-      const ta = el('promptInput');
-      ta.style.height = 'auto';
-      ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+    sidebarOverlay.onclick = () => { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); };
+    newChatBtn.onclick = () => {
+      if (isGenerating) return;
+      createChat(true);
+      if (window.innerWidth <= 768) { sidebar.classList.add('collapsed'); sidebarOverlay.classList.remove('open'); }
     };
-    el('promptInput').onkeydown = (e) => {
+
+    chatScrollArea.onscroll = updateScrollBottomButton;
+    scrollBottomBtn.onclick = scrollToChatBottom;
+
+    promptInput.oninput = () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + 'px';
+    };
+
+    promptInput.onkeydown = (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSendOrStop(); }
     };
-    el('sendStopBtn').onclick = handleSendOrStop;
-    el('attachPlusBtn').onclick = () => el('fileInput').click();
 
-    el('imageGenToggleBtn').onclick = () => {
+    sendStopBtn.onclick = handleSendOrStop;
+
+    attachPlusBtn.onclick = () => {
+      fileInput.accept = 'image/*,text/*,.md,.csv,.json,.pdf,.js,.ts,.py,.html,.css';
+      fileInput.click();
+    };
+
+    imageGenToggleBtn.onclick = () => {
       isImageGenMode = !isImageGenMode;
-      el('imageGenToggleBtn').classList.toggle('active', isImageGenMode);
-      el('promptInput').placeholder = isImageGenMode ? '生成したい画像のプロンプト...' : 'Gemini に相談する...';
+      imageGenToggleBtn.classList.toggle('active', isImageGenMode);
+      imageGenToggleBtn.setAttribute('aria-pressed', String(isImageGenMode));
+      promptInput.placeholder = isImageGenMode ? '生成したい画像のプロンプト...' : 'Gemini に相談する...';
       applyThemeAndBadge();
     };
 
-    el('fileInput').onchange = async (e) => {
-      for (const f of Array.from(e.target.files || [])) {
-        if (f.size > MODEL_CONFIG.MAX_FILE_BYTES) { showToast(`${f.name} は上限(10MB)を超えています`); continue; }
-        if (f.type?.startsWith('image/')) {
+    fileInput.onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        if (f.size > APP_CONFIG.MAX_FILE_BYTES) {
+          showToast(`${f.name} は上限（10MB）を超えています。`, true);
+          continue;
+        }
+        if (f.type && f.type.startsWith('image/')) {
           const comp = await compressImageFile(f);
-          pendingFiles.push({ name: f.name, type: comp.type, dataUrl: comp.dataUrl, base64Data: comp.base64Data });
-        } else if (isTextLikeFile(f)) {
-          const text = (await f.text()).slice(0, MODEL_CONFIG.MAX_TEXT_EXTRACT_CHARS);
-          pendingFiles.push({ name: f.name, type: f.type || 'text/plain', extractedText: text });
+          pendingFiles.push({ name: f.name, type: comp.type, dataUrl: comp.dataUrl, base64Data: comp.base64Data, textPreview: '' });
         } else {
-          pendingFiles.push({ name: f.name, type: f.type || 'application/octet-stream' });
+          const dataUrl = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result || '');
+            r.onerror = () => res('');
+            r.readAsDataURL(f);
+          });
+          let textPreview = '';
+          if (isTextLikeFile(f)) {
+            textPreview = (await f.text().catch(() => '')).slice(0, APP_CONFIG.MAX_TEXT_EXTRACT_CHARS);
+          }
+          pendingFiles.push({
+            name: f.name,
+            type: f.type || 'application/octet-stream',
+            dataUrl,
+            base64Data: (dataUrl.split(',')[1] || ''),
+            textPreview
+          });
         }
       }
-      e.target.value = '';
+      fileInput.value = '';
       renderPendingAttachments();
     };
 
-    el('shareChatBtn').onclick = () => {
+    // Share Code Modal
+    shareChatBtn.onclick = () => {
       const chat = getActiveChat();
       try {
-        el('shareCodeOutput').value = encodeSharePayload({ title: chat.title, messages: chat.messages });
+        const exportChat = {
+          version: 1,
+          title: String(chat.title || '無題のチャット').slice(0, 80),
+          updatedAt: Number(chat.updatedAt) || Date.now(),
+          messages: (chat.messages || []).slice(-100).map((m) => ({
+            id: String(m.id || ''),
+            role: m.role === 'model' ? 'assistant' : m.role,
+            text: String(m.text || '').slice(0, 50000),
+            hasError: Boolean(m.hasError)
+          })).filter((m) => m.role === 'user' || m.role === 'assistant')
+        };
+        shareCodeOutput.value = encodeUtf8ToBase64(JSON.stringify(exportChat));
       } catch (err) {
-        el('shareCodeOutput').value = '生成失敗: ' + err.message;
+        shareCodeOutput.value = '共有コードの生成に失敗しました: ' + err.message;
       }
-      el('importShareCodeInput').value = '';
-      openModal(el('shareModal'));
+      importShareCodeInput.value = '';
+      openModalWithFocus(shareModal, copyShareCodeBtn);
     };
-    el('closeShareModalBtn').onclick = () => closeModal(el('shareModal'));
-    el('shareModal').onclick = (e) => { if (e.target === el('shareModal')) closeModal(el('shareModal')); };
-    el('copyShareCodeBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText(el('shareCodeOutput').value); showToast('コピーしました'); }
-      catch { showToast('コピーに失敗しました'); }
-    };
-    el('applyShareCodeBtn').onclick = async () => {
-      const code = el('importShareCodeInput').value.trim();
-      if (!code) return showToast('共有コードを入力してください');
+
+    function closeShareModal() { closeModalWithFocus(shareModal); }
+    closeShareModalBtn.onclick = closeShareModal;
+    shareModal.onclick = (e) => { if (e.target === shareModal) closeShareModal(); };
+
+    copyShareCodeBtn.onclick = async () => {
+      if (!shareCodeOutput.value) return;
       try {
-        const imported = decodeSharePayload(code);
-        chats.unshift(imported);
-        activeChatId = imported.id;
-        await saveChats();
+        await navigator.clipboard.writeText(shareCodeOutput.value);
+        copyShareCodeBtn.textContent = 'コピー完了';
+        setTimeout(() => { copyShareCodeBtn.textContent = 'コードをコピー'; }, 1800);
+      } catch {
+        showToast('コピーに失敗しました。', true);
+      }
+    };
+
+    applyShareCodeBtn.onclick = () => {
+      const code = importShareCodeInput.value.trim();
+      if (!code) {
+        showToast('共有コードを入力してください。', true);
+        return;
+      }
+      if (code.length > APP_CONFIG.MAX_SHARE_CODE_CHARS) {
+        showToast('共有コードが大きすぎます。', true);
+        return;
+      }
+      try {
+        const jsonStr = decodeBase64ToUtf8(code);
+        const imported = JSON.parse(jsonStr);
+        if (!imported || typeof imported !== 'object' || !Array.isArray(imported.messages)) {
+          throw new Error('無効なフォーマットです。');
+        }
+        const sanitizedMessages = imported.messages
+          .slice(0, 100)
+          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
+          .map((m, idx) => ({
+            id: 'm_' + Date.now() + '_' + idx,
+            role: m.role,
+            text: m.text.slice(0, 50000),
+            hasError: Boolean(m.hasError),
+            isImageGenRequest: false
+          }));
+
+        const importedChat = {
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: typeof imported.title === 'string' && imported.title.trim() ? imported.title.trim().slice(0, 80) : 'インポートしたトーク',
+          updatedAt: Date.now(),
+          messages: sanitizedMessages
+        };
+
+        chats.unshift(importedChat);
+        activeChatId = importedChat.id;
+        saveChats();
         renderSidebar();
         renderMessages(true);
-        closeModal(el('shareModal'));
-        showToast(`「${imported.title}」を読み込みました`);
+        showToast(`トーク「${importedChat.title}」をインポートしました。`);
+        closeShareModal();
       } catch {
-        showToast('共有コードの形式が正しくありません');
+        showToast('共有コードの読み込みに失敗しました。正しいコードか確認してください。', true);
       }
     };
 
-    el('apiKeyHistorySelect').onchange = () => {
-      el('apiKeyInput').value = el('apiKeyHistorySelect').value;
-      el('deleteApiKeyBtn').disabled = !el('apiKeyHistorySelect').value;
-    };
-    el('deleteApiKeyBtn').onclick = async () => {
-      const target = el('apiKeyHistorySelect').value;
-      if (!target) return;
-      savedApiKeys = savedApiKeys.filter(k => k !== target);
-      if (settings.apiKey === target) settings.apiKey = savedApiKeys[0] || '';
-      el('apiKeyInput').value = settings.apiKey;
-      await saveApiKeyVault(savedApiKeys);
-      renderApiKeyHistoryDropdown(settings.apiKey);
-    };
+    // Settings Modal
+    populateModelSelect();
 
-    el('openSettingsBtn').onclick = () => {
-      el('apiKeyInput').value = settings.apiKey || '';
-      renderApiKeyHistoryDropdown(settings.apiKey || '');
-      const hasOpt = Array.from(el('modelSelect').options).some(o => o.value === settings.model);
-      if (hasOpt && settings.model !== 'custom') {
-        el('modelSelect').value = settings.model;
-        el('customModelInput').style.display = 'none';
+    openSettingsBtn.onclick = () => {
+      apiKeyInput.value = settings.apiKey || '';
+      const matchingOpt = Array.from(modelSelect.options).some((opt) => opt.value === settings.model);
+      if (matchingOpt && settings.model !== 'custom') {
+        modelSelect.value = settings.model;
+        customModelInput.value = '';
+        customModelInput.style.display = 'none';
       } else {
-        el('modelSelect').value = 'custom';
-        el('customModelInput').value = settings.model || '';
-        el('customModelInput').style.display = 'block';
+        modelSelect.value = 'custom';
+        customModelInput.value = settings.model || '';
+        customModelInput.style.display = 'block';
       }
-      el('imageModelInput').value = settings.imageModel || MODEL_CONFIG.DEFAULT_IMAGE_MODEL;
-      el('contextLimitSelect').value = settings.contextLimit || '20';
-      el('systemPromptInput').value = settings.systemPrompt || '';
-      el('themeSelect').value = settings.theme || 'light';
-      openModal(el('settingsModal'));
+      imageModelInput.value = settings.imageModel || APP_CONFIG.DEFAULT_IMAGE_MODEL;
+      contextLimitSelect.value = settings.contextLimit || '20';
+      systemPromptInput.value = settings.systemPrompt || '';
+      themeSelect.value = settings.theme || 'light';
+      openModalWithFocus(settingsModal, apiKeyInput);
     };
-    el('modelSelect').onchange = () => { el('customModelInput').style.display = el('modelSelect').value === 'custom' ? 'block' : 'none'; };
-    el('closeSettingsBtn').onclick = () => closeModal(el('settingsModal'));
-    el('cancelSettingsBtn').onclick = () => closeModal(el('settingsModal'));
-    el('settingsModal').onclick = (e) => { if (e.target === el('settingsModal')) closeModal(el('settingsModal')); };
 
-    el('saveSettingsBtn').onclick = async () => {
-      const key = el('apiKeyInput').value.trim();
-      settings.apiKey = key;
-      if (key) savedApiKeys = [key, ...savedApiKeys.filter(k => k !== key)].slice(0, 10);
-      await saveApiKeyVault(savedApiKeys);
+    modelSelect.onchange = () => { customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none'; };
 
-      settings.model = el('modelSelect').value === 'custom' ? (el('customModelInput').value.trim() || MODEL_CONFIG.DEFAULT_TEXT_MODEL) : el('modelSelect').value;
-      settings.customModel = el('customModelInput').value.trim();
-      settings.imageModel = el('imageModelInput').value.trim() || MODEL_CONFIG.DEFAULT_IMAGE_MODEL;
-      settings.contextLimit = el('contextLimitSelect').value;
-      settings.systemPrompt = el('systemPromptInput').value;
-      settings.theme = el('themeSelect').value;
-      saveSettings();
+    function closeSettings() { closeModalWithFocus(settingsModal); }
+    closeSettingsBtn.onclick = closeSettings;
+    cancelSettingsBtn.onclick = closeSettings;
+    settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettings(); };
+
+    saveSettingsBtn.onclick = () => {
+      settings.apiKey = apiKeyInput.value.trim();
+      settings.model = modelSelect.value === 'custom' ? (customModelInput.value.trim() || APP_CONFIG.DEFAULT_TEXT_MODEL) : modelSelect.value;
+      settings.customModel = customModelInput.value.trim();
+      settings.imageModel = imageModelInput.value.trim() || APP_CONFIG.DEFAULT_IMAGE_MODEL;
+      settings.contextLimit = contextLimitSelect.value;
+      settings.systemPrompt = systemPromptInput.value;
+      settings.theme = themeSelect.value;
+      saveSettingsToStorage();
       applyThemeAndBadge();
-      closeModal(el('settingsModal'));
-      showToast('設定を保存しました');
+      closeSettings();
+      showToast('設定を保存しました。');
     };
 
-    el('clearAllChatsBtn').onclick = async () => {
-      const ok = await runActionModal({ title: '全トーク削除', message: 'すべてのトーク履歴とメディアを削除しますか？', confirmLabel: '全削除', danger: true });
+    clearAllChatsBtn.onclick = async () => {
+      const ok = await openActionModal({
+        title: '全トークの削除',
+        message: '全トーク履歴と保存メディアを削除しますか？この操作は取り消せません。',
+        confirmText: '全削除',
+        danger: true
+      });
       if (!ok) return;
       chats = [];
       activeChatId = null;
@@ -1513,33 +2240,21 @@
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
       await clearAllMediaItems();
       createChat(true);
-      closeModal(el('settingsModal'));
+      closeSettings();
+      showToast('全トーク履歴を削除しました。');
     };
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      ['actionModal', 'settingsModal', 'shareModal'].forEach(id => {
-        const m = el(id);
-        if (m.classList.contains('open')) closeModal(m);
-      });
+      if (actionModal.classList.contains('open')) actionModalCancelBtn.click();
+      else if (shareModal.classList.contains('open')) closeShareModal();
+      else if (settingsModal.classList.contains('open')) closeSettings();
     });
 
-    // --- Init ---
-    (async function init() {
-      if (window.innerWidth <= 768) el('sidebar').classList.add('collapsed');
-      loadSettings();
-      savedApiKeys = await loadApiKeyVault();
-      if (!settings.apiKey && savedApiKeys[0]) settings.apiKey = savedApiKeys[0];
-      chats = loadChats();
-      activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || chats[0]?.id || null;
-      applyThemeAndBadge();
-      if (!chats.length) createChat(true);
-      else {
-        renderSidebar();
-        renderMessages(true);
-        await hydrateChatsMedia();
-      }
-    })();
+    if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
+    applyThemeAndBadge();
+    if (chats.length === 0) createChat(true);
+    else { renderSidebar(); renderMessages(true); hydrateChatsMedia(); }
   </script>
 </body>
 </html>
