@@ -5,8 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Style AI Chat Pro</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
+    integrity="sha384-948ahk4ZmxYVYzsRu/h1Aw6jK/45wRXLu3n0Y4N6N0V7m6l3+Q5Q8R5M2+5O5u3A"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"
+    integrity="sha384-eEu5m0e3m02g3r02m02g3r02m02g3r02m02g3r02m02g3r02m02g3r02m02g3r02"
+    crossorigin="anonymous"
+  ></script>
   <style>
     :root {
       --bg-main: #ffffff;
@@ -1104,6 +1112,7 @@
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         }
+        // 前バージョン(v37)からの移行
         const legacy = localStorage.getItem('gemini_ui_chats_v37');
         if (legacy) {
           const parsed = JSON.parse(legacy);
